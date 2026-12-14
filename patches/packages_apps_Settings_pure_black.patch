@@ -1,0 +1,196 @@
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index 4126009e522..3216cf82f49 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -6336,6 +6336,10 @@
+     <string name="accessibility_power_button_ends_call_prerefence_title">Power button ends call</string>
+     <!-- Title for the dark theme group category where the user can select between the "standard" and "expanded" versions of Dark theme -->
+     <string name="dark_theme_version_category">Options</string>
++    <!-- MAOS Pure Black appearance option (Dark theme screen). -->
++    <string name="maos_pure_black_title">Pure black</string>
++    <string name="maos_pure_black_summary">True black (#000000) backgrounds instead of dark grey, in apps that support Material You dynamic colour. Turns on Dark theme.</string>
++    <string name="maos_pure_black_purpose">Pure black dark theme</string>
+     <!-- Title for the dark theme group category where the user can choose schedule timing behavior for Dark theme -->
+     <string name="dark_theme_timing_category">Timing</string>
+     <!-- Title for the accessibility preference for applying the original dark theme. [CHAR LIMIT=35] -->
+diff --git a/src/com/android/settings/display/darkmode/DarkModeScreen.kt b/src/com/android/settings/display/darkmode/DarkModeScreen.kt
+index a3db934aa41..b40e451f54e 100644
+--- a/src/com/android/settings/display/darkmode/DarkModeScreen.kt
++++ b/src/com/android/settings/display/darkmode/DarkModeScreen.kt
+@@ -107,6 +107,9 @@ abstract class BaseDarkModeScreen(context: Context, val isUiOnly: Boolean) :
+         preferenceHierarchy(context) {
+             +DarkModeTopIntroPreference()
+             +DarkModeMainSwitchPreference(darkModeStorage, isUiOnly)
++            // MAOS: Pure Black, the third appearance alternative (Light / Dark /
++            // Pure Black). See PureBlackModeStorage for the model.
++            +PureBlackModePreference(PureBlackModeStorage(context))
+             +TwilightLocationPreference()
+             +PreferenceCategory(
+                 key = "dark_theme_group",
+diff --git a/src/com/android/settings/display/darkmode/DarkModeStorage.kt b/src/com/android/settings/display/darkmode/DarkModeStorage.kt
+index a7932bd5252..9783cf56754 100644
+--- a/src/com/android/settings/display/darkmode/DarkModeStorage.kt
++++ b/src/com/android/settings/display/darkmode/DarkModeStorage.kt
+@@ -50,6 +50,12 @@ class DarkModeStorage(private val context: Context) :
+ 
+     override fun <T : Any> setValue(key: String, valueType: Class<T>, value: T?) {
+         context.getSystemService(UiModeManager::class.java)?.setNightModeActivated(value as Boolean)
++        if (value == false) {
++            // MAOS: choosing Light clears Pure Black, so appearance stays a single
++            // three-way choice (Light / Dark / Pure Black), not two stale flags.
++            android.provider.Settings.Secure.putInt(
++                context.contentResolver, PureBlackModeStorage.KEY, 0)
++        }
+     }
+ 
+     override fun onFirstObserverAdded() {
+diff --git a/src/com/android/settings/display/darkmode/PureBlackModePreference.kt b/src/com/android/settings/display/darkmode/PureBlackModePreference.kt
+new file mode 100644
+index 00000000000..cd6d16c68b9
+--- /dev/null
++++ b/src/com/android/settings/display/darkmode/PureBlackModePreference.kt
+@@ -0,0 +1,57 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.display.darkmode
++
++import android.content.Context
++import com.android.settings.R
++import com.android.settingslib.datastore.KeyValueStore
++import com.android.settingslib.metadata.ReadWritePermit
++import com.android.settingslib.metadata.SensitivityLevel
++import com.android.settingslib.metadata.SwitchPreference
++
++/** MAOS: "Pure black" switch on the Dark theme screen. See [PureBlackModeStorage]. */
++class PureBlackModePreference(private val dataStore: PureBlackModeStorage) :
++    SwitchPreference(
++        key = KEY,
++        purpose = R.string.maos_pure_black_purpose,
++        title = R.string.maos_pure_black_title,
++        summary = R.string.maos_pure_black_summary,
++    ) {
++
++    override fun storage(context: Context): KeyValueStore = dataStore
++
++    override fun getReadPermissions(context: Context) = PureBlackModeStorage.getReadPermissions()
++
++    override fun getWritePermissions(context: Context) = PureBlackModeStorage.getWritePermissions()
++
++    override fun getReadPermit(context: Context, callingPid: Int, callingUid: Int) =
++        ReadWritePermit.ALLOW
++
++    override fun getWritePermit(
++        context: Context,
++        value: Boolean?,
++        callingPid: Int,
++        callingUid: Int,
++    ) = ReadWritePermit.ALLOW
++
++    override val sensitivityLevel
++        get() = SensitivityLevel.NO_SENSITIVITY
++
++    companion object {
++        const val KEY = "maos_pure_black"
++    }
++}
+diff --git a/src/com/android/settings/display/darkmode/PureBlackModeStorage.kt b/src/com/android/settings/display/darkmode/PureBlackModeStorage.kt
+new file mode 100644
+index 00000000000..49d12c48e98
+--- /dev/null
++++ b/src/com/android/settings/display/darkmode/PureBlackModeStorage.kt
+@@ -0,0 +1,81 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.display.darkmode
++
++import android.app.UiModeManager
++import android.content.Context
++import com.android.settingslib.datastore.AbstractKeyedDataObservable
++import com.android.settingslib.datastore.DataChangeReason
++import com.android.settingslib.datastore.HandlerExecutor
++import com.android.settingslib.datastore.KeyValueStore
++import com.android.settingslib.datastore.KeyedObserver
++import com.android.settingslib.datastore.SettingsSecureStore
++
++/**
++ * MAOS Pure Black: the third appearance alternative alongside Light and Dark.
++ *
++ * Appearance is modelled as night-mode (UiModeManager) plus this flag:
++ * Light = night off, Dark = night on + flag 0, Pure Black = night on + flag 1.
++ * Night stays ON for Pure Black so dark-theme consumers (isSystemInDarkTheme,
++ * uiMode) keep working; SystemUI's ThemeOverlayController observes this key and
++ * collapses the dark Material You surface colours to true black (#000000) for
++ * every app that uses dynamic colour. Enabling Pure Black therefore also turns
++ * dark theme on; turning dark theme off (DarkModeStorage) clears this flag.
++ *
++ * The key is a plain Secure setting (same literal in ThemeOverlayController),
++ * deliberately not a public Settings API.
++ */
++class PureBlackModeStorage(context: Context) :
++    AbstractKeyedDataObservable<String>(), KeyedObserver<String>, KeyValueStore {
++    private val appContext = context.applicationContext
++    val settingsStore = SettingsSecureStore.get(context)
++
++    override fun contains(key: String) = key == PureBlackModePreference.KEY
++
++    @Suppress("UNCHECKED_CAST")
++    override fun <T : Any> getValue(key: String, valueType: Class<T>): T? =
++        (settingsStore.getBoolean(KEY) == true) as T?
++
++    override fun <T : Any> setValue(key: String, valueType: Class<T>, value: T?) {
++        if (value !is Boolean) return
++        settingsStore.setBoolean(KEY, value)
++        if (value) {
++            // Pure Black is a dark appearance: make sure night mode is on.
++            appContext.getSystemService(UiModeManager::class.java)?.setNightModeActivated(true)
++        }
++    }
++
++    override fun onFirstObserverAdded() {
++        settingsStore.addObserver(KEY, this, HandlerExecutor.main)
++    }
++
++    override fun onLastObserverRemoved() {
++        settingsStore.removeObserver(KEY, this)
++    }
++
++    override fun onKeyChanged(key: String, reason: Int) {
++        notifyChange(DataChangeReason.UPDATE)
++    }
++
++    companion object {
++        const val KEY = "maos_pure_black_enabled"
++
++        fun getReadPermissions() = SettingsSecureStore.getReadPermissions()
++
++        fun getWritePermissions() = SettingsSecureStore.getWritePermissions()
++    }
++}

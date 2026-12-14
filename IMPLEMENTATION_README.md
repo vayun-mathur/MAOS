@@ -122,6 +122,18 @@ local_manifest.xml                    # adds this repo to the GrapheneOS tree
   to drop is still present in `PRODUCT_PACKAGES` (guards against upstream renames).
 - Alternative to `filter-out`: AOSP's `overrides:` field on `android_app_import` also
   removes a named module. We use `filter-out` for a single, explicit removal list.
+- **Pure Black appearance (issue #2).** Appearance is a three-way choice — Light /
+  Dark / Pure Black — in Settings → Display → Dark theme ("Pure black" switch).
+  Model: Light = night off; Dark = night on + `maos_pure_black_enabled` (Secure) 0;
+  Pure Black = night on + that key 1 (enabling it turns Dark on; choosing Light
+  clears it). `frameworks_base_pure_black.patch` (SystemUI `ThemeOverlayController`)
+  observes the key and, when set, writes `#000000` instead of the tonal value for
+  the dark `background`/`surface`/`surface_dim`/`surface_container_lowest` system
+  colours in the dynamic-colour FabricatedOverlay — so every app using Material
+  You dynamic colour (Compose `dynamicDarkColorScheme`, Views DynamicColors) gets
+  true black OS-wide with no per-app change. Container tiers above lowest keep
+  their tonal steps so dialogs/cards stay distinguishable. Apps with static or
+  custom dark palettes are unaffected, as with stock Monet.
 
 
 ## Remote device attestation (one-time, the Auditor model)

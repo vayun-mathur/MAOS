@@ -1,0 +1,84 @@
+diff --git a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
+index 1a5afa3ba8d4..2fe443bb8ba4 100644
+--- a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
++++ b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
+@@ -130,6 +130,21 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
+ 
+     private static final String KEY_COLOR_PALETTE_VERSION = "global_color_palette_version";
+ 
++    // MAOS: Pure Black appearance mode. An alternative to (tonal) Dark alongside Light:
++    // Light = night off, Dark = night on + this key 0, Pure Black = night on + this key 1.
++    // Night mode itself stays on for Pure Black so isSystemInDarkTheme()/uiMode consumers
++    // keep seeing dark; only the system_*_dark surface colours handed to Material You
++    // (dynamic colour) apps are collapsed to true black. Written by Settings
++    // (PureBlackModeStorage, same literal) and observed below for instant re-apply.
++    // Deliberately a plain Secure key, not a public Settings API: no API-surface change.
++    static final String KEY_PURE_BLACK_ENABLED = "maos_pure_black_enabled";
++
++    // Dynamic-colour roles whose dark value becomes #000000 in Pure Black. Only the
++    // lowest surface tier: containers keep their tonal steps so dialogs/cards/sheets
++    // stay distinguishable from the background (and on_* contrast pairs stay valid).
++    private static final Set<String> PURE_BLACK_DARK_ROLES = Set.of(
++            "background", "surface", "surface_dim", "surface_container_lowest");
++
+     // The wallpaper colors source is always the home wallpaper.
+     private static final int WALLPAPER_COLORS_SOURCE = WallpaperManager.FLAG_SYSTEM;
+ 
+@@ -559,6 +574,21 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
+                     }
+                 },
+                 UserHandle.USER_ALL);
++        // MAOS: re-apply immediately when Pure Black is toggled in Settings.
++        mSecureSettings.registerContentObserverForUserSync(
++                KEY_PURE_BLACK_ENABLED,
++                false,
++                new ContentObserver(mBgHandler) {
++                    @Override
++                    public void onChange(boolean selfChange, Collection<Uri> collection,
++                            int flags, int userId) {
++                        if (mCurrentUser != userId) {
++                            return;
++                        }
++                        reevaluateSystemTheme(true /* forceReload */);
++                    }
++                },
++                UserHandle.USER_ALL);
+         int userId = mCurrentUser;
+         UiModeManager uiModeManager = mUiModeManagerProvider.forUser(UserHandle.of(userId));
+         uiModeManager.addContrastChangeListener(mMainExecutor, mContrastChangeListener);
+@@ -745,16 +775,27 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
+ 
+     private void assignColorsToOverlay(FabricatedOverlay overlay,
+             Map<String, DynamicColor> colors) {
++        final boolean pureBlack = isPureBlackEnabled();
+         colors.forEach((name, color) -> {
+             String prefix = "android:color/system_" + name;
+ 
+             overlay.setResourceValue(prefix + "_light", TYPE_INT_COLOR_ARGB8,
+                     color.getArgb(mLightColorScheme.getMaterialScheme()), null);
++            // MAOS Pure Black: collapse only the dark surface canvas to true black.
++            // The _dark resources are only resolved in night mode, and Settings only
++            // offers Pure Black together with dark theme, so light is never affected.
++            int darkArgb = (pureBlack && PURE_BLACK_DARK_ROLES.contains(name))
++                    ? Color.BLACK
++                    : color.getArgb(mDarkColorScheme.getMaterialScheme());
+             overlay.setResourceValue(prefix + "_dark", TYPE_INT_COLOR_ARGB8,
+-                    color.getArgb(mDarkColorScheme.getMaterialScheme()), null);
++                    darkArgb, null);
+         });
+     }
+ 
++    private boolean isPureBlackEnabled() {
++        return mSecureSettings.getIntForUser(KEY_PURE_BLACK_ENABLED, 0, mCurrentUser) != 0;
++    }
++
+     /**
+      * Checks if the color scheme in mColorScheme matches the current system palettes.
+      *
+@@ -1037,5 +1078,6 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
+         pw.println("mAcceptColorEvents=" + mAcceptColorEvents);
+         pw.println("mDeferredThemeEvaluation=" + mDeferredThemeEvaluation);
+         pw.println("mThemeStyle=" + mThemeStyle);
++        pw.println("mPureBlackEnabled=" + isPureBlackEnabled());
+     }
+ }
