@@ -21,10 +21,10 @@ index c54d58ddf6..fe09fa2969 100644
      preinstalled-packages-platform-aosp-product.xml \
      ThemePicker \
 diff --git a/target/product/handheld_product.mk b/target/product/handheld_product.mk
-index 2a4602d43b..2efb6cd911 100644
+index 2a4602d43b..e84944b6a0 100644
 --- a/target/product/handheld_product.mk
 +++ b/target/product/handheld_product.mk
-@@ -22,25 +22,39 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/media_product.mk)
+@@ -22,25 +22,41 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/media_product.mk)
  
  # /product packages
  PRODUCT_PACKAGES += \
@@ -68,6 +68,8 @@ index 2a4602d43b..2efb6cd911 100644
 +    ModernAppsScreenTime \
 +    ModernAppsHealth \
 +    ModernAppsEmergency \
++    ModernAppsOpenAssistant \
++    ModernAppsRageshake \
      preinstalled-packages-platform-handheld-product.xml \
      SettingsIntelligence \
 -    SpeechServices \
@@ -79,18 +81,10 @@ index 2a4602d43b..2efb6cd911 100644
  
  PRODUCT_PACKAGES_DEBUG += \
 diff --git a/target/product/handheld_system.mk b/target/product/handheld_system.mk
-index 029bdd6ef3..4eaba4776d 100644
+index 911780d533..77aa02ed74 100644
 --- a/target/product/handheld_system.mk
 +++ b/target/product/handheld_system.mk
-@@ -48,7 +48,6 @@ PRODUCT_PACKAGES += \
-     CredentialManager \
-     DeviceAsWebcam \
-     DeviceDiagnostics \
--    DocumentsUI \
-     DownloadProviderUi \
-     EasterEgg \
-     ExternalStorageProvider \
-@@ -57,12 +56,10 @@ PRODUCT_PACKAGES += \
+@@ -61,12 +61,10 @@ PRODUCT_PACKAGES += \
      InputDevices \
      KeyChain \
      librs_jni \
@@ -103,12 +97,20 @@ index 029bdd6ef3..4eaba4776d 100644
      PacProcessor \
      preinstalled-packages-platform-handheld-system.xml \
      PrintRecommendationService \
+@@ -100,7 +98,6 @@ endif
+ # if the Files apex is part of this release.
+ # Its either com.android.files apex, or DocumentsUI, never both.
+ ifneq ($(RELEASE_FILES_MODULE),true)
+- PRODUCT_PACKAGES += DocumentsUI
+ endif
+ 
+ # Choose the correct products based on HSUM status
 diff --git a/target/product/media_system.mk b/target/product/media_system.mk
-index 424844a429..8cd1714de2 100644
+index 021f035fb7..dbe37a6c2c 100644
 --- a/target/product/media_system.mk
 +++ b/target/product/media_system.mk
-@@ -40,7 +40,6 @@ ifeq ($(OFFICIAL_BUILD),true)
-     PRODUCT_PACKAGES += Updater
+@@ -46,7 +46,6 @@ ifeq ($(OFFICIAL_BUILD),true)
+     $(call soong_config_set_bool,grapheneos,include_updater,true)
  endif
  
 -PRODUCT_PACKAGES += Seedvault

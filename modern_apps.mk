@@ -102,6 +102,13 @@ PRODUCT_SOONG_NAMESPACES += vendor/modern-apps
 # Wireless emergency alerts (CellBroadcastReceiver) are deliberately NOT replaced and
 # keep shipping stock.
 
+# NOTE on openassistant: Modern Apps OpenAssistant (com.vayunmathur.openassistant) is a
+# priv-app that is the system digital assistant. Creating its optional SoundTrigger
+# wake-word detector requires MANAGE_HOTWORD_DETECTION (internal|preinstalled), which
+# only a preinstalled app can hold - allowlisted in privapp-permissions-modern-apps.xml.
+# Shipped as presigned android_app_import (ModernAppsOpenAssistant) and collected by
+# collect-apks.sh like every other app.
+
 # 3. framework-res config
 
 # 3. framework-res config (default browser, documents UI, speech recognition service, and the
@@ -155,13 +162,18 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     vendor/modern-apps/sysconfig-modern-apps.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/sysconfig-modern-apps.xml
 
-# 4c. Google Sans Flex as the system sans-serif. patches/frameworks_base.patch repoints the
-#     sans-serif family in fonts.xml at this file; Minikin reads fonts.xml from /system/etc, so
-#     this cannot be an RRO. The upstream filename contains commas, which the build dislikes,
-#     so it is shipped renamed. The font is SIL Open Font Licensed - OFL.txt travels with it.
+# 4c. Google Sans Flex (default system sans-serif) and OpenDyslexic (optional accessibility
+#     system font, selectable in Settings -> Display size and text). patches/roboto_fonts.patch
+#     registers both in font_config.json, and patches/frameworks_base_system_font.patch switches
+#     sans-serif at runtime via FontManagerService. Both fonts are SIL Open Font Licensed.
 PRODUCT_COPY_FILES += \
     vendor/modern-apps/fonts/GoogleSansFlex.ttf:$(TARGET_COPY_OUT_SYSTEM)/fonts/GoogleSansFlex.ttf \
-    vendor/modern-apps/fonts/OFL.txt:$(TARGET_COPY_OUT_SYSTEM)/fonts/OFL-GoogleSansFlex.txt
+    vendor/modern-apps/fonts/OFL.txt:$(TARGET_COPY_OUT_SYSTEM)/fonts/OFL-GoogleSansFlex.txt \
+    vendor/modern-apps/fonts/OpenDyslexic-Regular.otf:$(TARGET_COPY_OUT_SYSTEM)/fonts/OpenDyslexic-Regular.otf \
+    vendor/modern-apps/fonts/OpenDyslexic-Italic.otf:$(TARGET_COPY_OUT_SYSTEM)/fonts/OpenDyslexic-Italic.otf \
+    vendor/modern-apps/fonts/OpenDyslexic-Bold.otf:$(TARGET_COPY_OUT_SYSTEM)/fonts/OpenDyslexic-Bold.otf \
+    vendor/modern-apps/fonts/OpenDyslexic-BoldItalic.otf:$(TARGET_COPY_OUT_SYSTEM)/fonts/OpenDyslexic-BoldItalic.otf \
+    vendor/modern-apps/fonts/OFL-OpenDyslexic.txt:$(TARGET_COPY_OUT_SYSTEM)/fonts/OFL-OpenDyslexic.txt
 
 # 5. MAOS branding (PRODUCT_* + ro.maos.* props). Kept separate for readability.
 $(call inherit-product-if-exists, vendor/modern-apps/maos_branding.mk)

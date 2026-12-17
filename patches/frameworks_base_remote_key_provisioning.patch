@@ -1,5 +1,5 @@
 diff --git a/core/java/android/ext/settings/RemoteKeyProvisioningSettings.java b/core/java/android/ext/settings/RemoteKeyProvisioningSettings.java
-index 69959118c414..091ea6e82e70 100644
+index e0dc4d7feb51..d67418068334 100644
 --- a/core/java/android/ext/settings/RemoteKeyProvisioningSettings.java
 +++ b/core/java/android/ext/settings/RemoteKeyProvisioningSettings.java
 @@ -15,7 +15,12 @@ public class RemoteKeyProvisioningSettings {
@@ -14,7 +14,7 @@ index 69959118c414..091ea6e82e70 100644
 +    // needless cross-repo change. Only this private URL constant is renamed.
 +    private static final String MAOS_PROXY_URL = "https://rkp.maproj.org/v1";
  
-     /** @hide */
+     @Hide
      public static final IntSetting SERVER_SETTING = new IntSetting(
 @@ -27,7 +32,7 @@ public class RemoteKeyProvisioningSettings {
      @Nullable

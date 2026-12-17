@@ -1,9 +1,9 @@
 diff --git a/NfcNci/AndroidManifest.xml b/NfcNci/AndroidManifest.xml
-index bd793e6e5..cad6f5b85 100755
+index 3b99d1c0c..7abfe1d9e 100755
 --- a/NfcNci/AndroidManifest.xml
 +++ b/NfcNci/AndroidManifest.xml
-@@ -75,6 +75,8 @@
-     <uses-permission android:name="android.permission.UPDATE_DEVICE_STATS"/>
+@@ -76,6 +76,8 @@
+     <uses-permission android:name="android.permission.REGISTER_STATS_PULL_ATOM" />
  
      <protected-broadcast android:name="android.nfc.intent.action.WATCHDOG" />
 +    <!-- MAOS: opt out of the GrapheneOS Sensors permission (never requested nor granted). -->

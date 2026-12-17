@@ -1,9 +1,9 @@
 diff --git a/res/values/strings_ext.xml b/res/values/strings_ext.xml
-index d8326f35aef6..c725a098a2b4 100644
+index faa24d5fc5a..4a2d2736b11 100644
 --- a/res/values/strings_ext.xml
 +++ b/res/values/strings_ext.xml
-@@ -107,7 +107,7 @@
-     </string>
+@@ -110,7 +110,7 @@ There are HTTP, HTTPS, DNS, DNS-over-TLS and DNS-over-HTTPS connectivity checks.
+     <string name="nfc_auto_off_footer">If there are no connected tags or readers, NFC will turn off after the selected timeout.</string>
  
      <string name="widevine_provisioning_title">Widevine provisioning</string>
 -    <string name="widevine_provisioning_enabled_grapheneos_proxy">GrapheneOS proxy</string>

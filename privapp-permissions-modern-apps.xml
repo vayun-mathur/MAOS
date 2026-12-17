@@ -197,4 +197,18 @@
         <permission name="android.permission.SCHEDULE_EXACT_ALARM" />
     </privapp-permissions>
 
+    <!-- OpenAssistant is a priv-app: the system digital assistant. Creating its
+         SoundTrigger wake-word detector requires MANAGE_HOTWORD_DETECTION
+         (internal|preinstalled), granted here because it is preinstalled.
+         Enrolling its "Hey Assistant" keyphrase model through the
+         voice-interaction service's KeyphraseModelManager additionally
+         requires MANAGE_VOICE_KEYPHRASES (signature|privileged), held by
+         the active assistant. STAGED 2026-12-15, UNTESTED: needs an OS
+         rebuild before the enrollment store on device can succeed. -->
+    <privapp-permissions package="com.vayunmathur.openassistant">
+        <permission name="android.permission.MANAGE_HOTWORD_DETECTION" />
+        <permission name="android.permission.CAPTURE_AUDIO_HOTWORD" />
+        <permission name="android.permission.MANAGE_VOICE_KEYPHRASES" />
+    </privapp-permissions>
+
 </permissions>

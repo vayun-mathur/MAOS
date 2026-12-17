@@ -1,8 +1,8 @@
 diff --git a/service/AndroidManifest.xml b/service/AndroidManifest.xml
-index 4370ddb..44a801e 100644
+index 40340e0..8bb8860 100644
 --- a/service/AndroidManifest.xml
 +++ b/service/AndroidManifest.xml
-@@ -29,6 +29,8 @@
+@@ -31,6 +31,8 @@
      <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
      <uses-permission android:name="android.permission.SUBSTITUTE_NOTIFICATION_APP_NAME" />
  
@@ -10,7 +10,7 @@ index 4370ddb..44a801e 100644
 +    <uses-permission android:name="com.vayunmathur.permission.SENSORS_OPTOUT" />
      <application
          android:label="@string/app_name"
-         android:forceQueryable="true">
+         android:forceQueryable="true"
 diff --git a/template/AndroidManifest.xml b/template/AndroidManifest.xml
 index aeb8b0a..f36111d 100644
 --- a/template/AndroidManifest.xml

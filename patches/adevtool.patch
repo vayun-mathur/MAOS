@@ -1,9 +1,9 @@
 diff --git a/vendor-skels/google_devices/akita/BoardConfig.mk b/vendor-skels/google_devices/akita/BoardConfig.mk
-index 1b21941e5..b1babc554 100644
+index 2bb68c0e9..32d0dd7cb 100644
 --- a/vendor-skels/google_devices/akita/BoardConfig.mk
 +++ b/vendor-skels/google_devices/akita/BoardConfig.mk
-@@ -74,6 +74,7 @@ AB_OTA_PARTITIONS += \
- TARGET_BOARD_INFO_FILE := vendor/google_devices/akita/firmware/android-info.txt
+@@ -112,6 +112,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/akita/firmware/tzsw.img
  
  SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/akita/sepolicy/system_ext/private
 +SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
@@ -11,10 +11,10 @@ index 1b21941e5..b1babc554 100644
  BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/akita/sepolicy/vendor
  SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/akita/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/akita/akita.mk b/vendor-skels/google_devices/akita/akita.mk
-index d81ccef5b..d7ec08bc9 100644
+index 97a66e836..82d985d57 100644
 --- a/vendor-skels/google_devices/akita/akita.mk
 +++ b/vendor-skels/google_devices/akita/akita.mk
-@@ -583,8 +583,6 @@ PRODUCT_PACKAGES += \
+@@ -261,8 +261,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -24,11 +24,11 @@ index d81ccef5b..d7ec08bc9 100644
      EuiccSupportPixelPermissions \
      OemRilHookService \
 diff --git a/vendor-skels/google_devices/blazer/BoardConfig.mk b/vendor-skels/google_devices/blazer/BoardConfig.mk
-index 9469a1b43..c076099f5 100644
+index c0645f449..081534b1e 100644
 --- a/vendor-skels/google_devices/blazer/BoardConfig.mk
 +++ b/vendor-skels/google_devices/blazer/BoardConfig.mk
-@@ -86,6 +86,7 @@ AB_OTA_PARTITIONS += \
- TARGET_BOARD_INFO_FILE := vendor/google_devices/blazer/firmware/android-info.txt
+@@ -137,6 +137,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/blazer/firmware/tzsw.img
  
  SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/blazer/sepolicy/system_ext/private
 +SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
@@ -36,10 +36,10 @@ index 9469a1b43..c076099f5 100644
  BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/blazer/sepolicy/vendor
  SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/blazer/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/blazer/blazer.mk b/vendor-skels/google_devices/blazer/blazer.mk
-index a72a5650b..5c6411530 100644
+index 3e3962fd5..34900b80a 100644
 --- a/vendor-skels/google_devices/blazer/blazer.mk
 +++ b/vendor-skels/google_devices/blazer/blazer.mk
-@@ -598,8 +598,6 @@ PRODUCT_PACKAGES += \
+@@ -282,8 +282,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -48,11 +48,23 @@ index a72a5650b..5c6411530 100644
      EuiccSupportPixel-P23 \
      EuiccSupportPixelPermissions \
      OemRilHookService \
+diff --git a/vendor-skels/google_devices/bluejay/BoardConfig.mk b/vendor-skels/google_devices/bluejay/BoardConfig.mk
+index c3ca224b1..d30fcb088 100644
+--- a/vendor-skels/google_devices/bluejay/BoardConfig.mk
++++ b/vendor-skels/google_devices/bluejay/BoardConfig.mk
+@@ -92,6 +92,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/bluejay/firmware/tzsw.img
+ 
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/bluejay/sepolicy/system_ext/private
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
+ PRODUCT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/bluejay/sepolicy/product/private
+ BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/bluejay/sepolicy/vendor
+ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/bluejay/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/bluejay/bluejay.mk b/vendor-skels/google_devices/bluejay/bluejay.mk
-index cc36d92b6..58c6f0812 100644
+index 20ab70557..bc4665d5f 100644
 --- a/vendor-skels/google_devices/bluejay/bluejay.mk
 +++ b/vendor-skels/google_devices/bluejay/bluejay.mk
-@@ -541,8 +541,6 @@ PRODUCT_PACKAGES += \
+@@ -231,8 +231,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -62,11 +74,11 @@ index cc36d92b6..58c6f0812 100644
      EuiccSupportPixelPermissions \
      HbmSVManager \
 diff --git a/vendor-skels/google_devices/caiman/BoardConfig.mk b/vendor-skels/google_devices/caiman/BoardConfig.mk
-index 0b6a4a2b0..83d659b24 100644
+index 1fcad426a..e2e06d6c4 100644
 --- a/vendor-skels/google_devices/caiman/BoardConfig.mk
 +++ b/vendor-skels/google_devices/caiman/BoardConfig.mk
-@@ -75,6 +75,7 @@ AB_OTA_PARTITIONS += \
- TARGET_BOARD_INFO_FILE := vendor/google_devices/caiman/firmware/android-info.txt
+@@ -113,6 +113,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/caiman/firmware/tzsw.img
  
  SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/caiman/sepolicy/system_ext/private
 +SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
@@ -74,10 +86,10 @@ index 0b6a4a2b0..83d659b24 100644
  BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/caiman/sepolicy/vendor
  SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/caiman/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/caiman/caiman.mk b/vendor-skels/google_devices/caiman/caiman.mk
-index a4e971eb2..ec3ab63fe 100644
+index 74602cfe4..cd6923256 100644
 --- a/vendor-skels/google_devices/caiman/caiman.mk
 +++ b/vendor-skels/google_devices/caiman/caiman.mk
-@@ -592,8 +592,6 @@ PRODUCT_PACKAGES += \
+@@ -269,8 +269,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -86,11 +98,23 @@ index a4e971eb2..ec3ab63fe 100644
      EuiccSupportPixel-P23 \
      EuiccSupportPixelPermissions \
      OemRilHookService \
+diff --git a/vendor-skels/google_devices/cheetah/BoardConfig.mk b/vendor-skels/google_devices/cheetah/BoardConfig.mk
+index 08cf0020c..62a7c26ed 100644
+--- a/vendor-skels/google_devices/cheetah/BoardConfig.mk
++++ b/vendor-skels/google_devices/cheetah/BoardConfig.mk
+@@ -105,6 +105,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/cheetah/firmware/tzsw.img
+ 
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/cheetah/sepolicy/system_ext/private
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
+ PRODUCT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/cheetah/sepolicy/product/private
+ BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/cheetah/sepolicy/vendor
+ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/cheetah/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/cheetah/cheetah.mk b/vendor-skels/google_devices/cheetah/cheetah.mk
-index e0a7c32ff..51d9b6675 100644
+index fe4969006..bf6c8da4b 100644
 --- a/vendor-skels/google_devices/cheetah/cheetah.mk
 +++ b/vendor-skels/google_devices/cheetah/cheetah.mk
-@@ -569,8 +569,6 @@ PRODUCT_PACKAGES += \
+@@ -249,8 +249,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -100,11 +124,11 @@ index e0a7c32ff..51d9b6675 100644
      EuiccSupportPixelPermissions \
      HbmSVManager \
 diff --git a/vendor-skels/google_devices/comet/BoardConfig.mk b/vendor-skels/google_devices/comet/BoardConfig.mk
-index d4b2b93b7..cfe26b27b 100644
+index 33cb47c8a..238e3e4da 100644
 --- a/vendor-skels/google_devices/comet/BoardConfig.mk
 +++ b/vendor-skels/google_devices/comet/BoardConfig.mk
-@@ -75,6 +75,7 @@ AB_OTA_PARTITIONS += \
- TARGET_BOARD_INFO_FILE := vendor/google_devices/comet/firmware/android-info.txt
+@@ -113,6 +113,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/comet/firmware/tzsw.img
  
  SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/comet/sepolicy/system_ext/private
 +SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
@@ -112,10 +136,10 @@ index d4b2b93b7..cfe26b27b 100644
  BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/comet/sepolicy/vendor
  SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/comet/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/comet/comet.mk b/vendor-skels/google_devices/comet/comet.mk
-index 3caac251e..363abfdc0 100644
+index 52aca33f7..aaaaec988 100644
 --- a/vendor-skels/google_devices/comet/comet.mk
 +++ b/vendor-skels/google_devices/comet/comet.mk
-@@ -602,8 +602,6 @@ PRODUCT_PACKAGES += \
+@@ -281,8 +281,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -124,11 +148,48 @@ index 3caac251e..363abfdc0 100644
      EuiccSupportPixel-P23 \
      EuiccSupportPixelPermissions \
      OemRilHookService \
+diff --git a/vendor-skels/google_devices/cubs/BoardConfig.mk b/vendor-skels/google_devices/cubs/BoardConfig.mk
+index 3eaf26ed3..375e3f6fd 100644
+--- a/vendor-skels/google_devices/cubs/BoardConfig.mk
++++ b/vendor-skels/google_devices/cubs/BoardConfig.mk
+@@ -142,6 +142,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/cubs/firmware/tzsw.img
+ 
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/cubs/sepolicy/system_ext/private
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
+ PRODUCT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/cubs/sepolicy/product/private
+ BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/cubs/sepolicy/vendor
+ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/cubs/sepolicy/system_ext/public
+diff --git a/vendor-skels/google_devices/cubs/cubs.mk b/vendor-skels/google_devices/cubs/cubs.mk
+index 4f3f22ce2..a98bd6eb5 100644
+--- a/vendor-skels/google_devices/cubs/cubs.mk
++++ b/vendor-skels/google_devices/cubs/cubs.mk
+@@ -285,8 +285,6 @@ PRODUCT_PACKAGES += \
+ 
+ # file-based packages
+ PRODUCT_PACKAGES += \
+-    EuiccGoogle \
+-    EuiccGoogleOverlay \
+     EuiccSupportPixel-P23 \
+     EuiccSupportPixelPermissions \
+     PMSPersistApp \
+diff --git a/vendor-skels/google_devices/felix/BoardConfig.mk b/vendor-skels/google_devices/felix/BoardConfig.mk
+index 2d04f5d5f..290675178 100644
+--- a/vendor-skels/google_devices/felix/BoardConfig.mk
++++ b/vendor-skels/google_devices/felix/BoardConfig.mk
+@@ -107,6 +107,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/felix/firmware/tzsw.img
+ 
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/felix/sepolicy/system_ext/private
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
+ PRODUCT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/felix/sepolicy/product/private
+ BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/felix/sepolicy/vendor
+ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/felix/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/felix/felix.mk b/vendor-skels/google_devices/felix/felix.mk
-index 3c808dc59..237f3fd8e 100644
+index e0436bd15..049bbbb2b 100644
 --- a/vendor-skels/google_devices/felix/felix.mk
 +++ b/vendor-skels/google_devices/felix/felix.mk
-@@ -579,8 +579,6 @@ PRODUCT_PACKAGES += \
+@@ -261,8 +261,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -138,11 +199,11 @@ index 3c808dc59..237f3fd8e 100644
      EuiccSupportPixelPermissions \
      HbmSVManager \
 diff --git a/vendor-skels/google_devices/frankel/BoardConfig.mk b/vendor-skels/google_devices/frankel/BoardConfig.mk
-index 692d1c2c4..a4bc9048b 100644
+index 4ce324017..10f51da01 100644
 --- a/vendor-skels/google_devices/frankel/BoardConfig.mk
 +++ b/vendor-skels/google_devices/frankel/BoardConfig.mk
-@@ -87,6 +87,7 @@ AB_OTA_PARTITIONS += \
- TARGET_BOARD_INFO_FILE := vendor/google_devices/frankel/firmware/android-info.txt
+@@ -138,6 +138,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/frankel/firmware/tzsw.img
  
  SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/frankel/sepolicy/system_ext/private
 +SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
@@ -150,10 +211,10 @@ index 692d1c2c4..a4bc9048b 100644
  BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/frankel/sepolicy/vendor
  SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/frankel/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/frankel/frankel.mk b/vendor-skels/google_devices/frankel/frankel.mk
-index caab39760..651dd850c 100644
+index 23042ad7c..78b4ec1a2 100644
 --- a/vendor-skels/google_devices/frankel/frankel.mk
 +++ b/vendor-skels/google_devices/frankel/frankel.mk
-@@ -593,8 +593,6 @@ PRODUCT_PACKAGES += \
+@@ -278,8 +278,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -162,11 +223,48 @@ index caab39760..651dd850c 100644
      EuiccSupportPixel-P23 \
      EuiccSupportPixelPermissions \
      OemRilHookService \
+diff --git a/vendor-skels/google_devices/grizzly/BoardConfig.mk b/vendor-skels/google_devices/grizzly/BoardConfig.mk
+index 54a8fc5e1..070f279de 100644
+--- a/vendor-skels/google_devices/grizzly/BoardConfig.mk
++++ b/vendor-skels/google_devices/grizzly/BoardConfig.mk
+@@ -142,6 +142,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/grizzly/firmware/tzsw.img
+ 
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/grizzly/sepolicy/system_ext/private
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
+ PRODUCT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/grizzly/sepolicy/product/private
+ BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/grizzly/sepolicy/vendor
+ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/grizzly/sepolicy/system_ext/public
+diff --git a/vendor-skels/google_devices/grizzly/grizzly.mk b/vendor-skels/google_devices/grizzly/grizzly.mk
+index 22998dff5..4a4ea3010 100644
+--- a/vendor-skels/google_devices/grizzly/grizzly.mk
++++ b/vendor-skels/google_devices/grizzly/grizzly.mk
+@@ -289,8 +289,6 @@ PRODUCT_PACKAGES += \
+ 
+ # file-based packages
+ PRODUCT_PACKAGES += \
+-    EuiccGoogle \
+-    EuiccGoogleOverlay \
+     EuiccSupportPixel-P23 \
+     EuiccSupportPixelPermissions \
+     PMSPersistApp \
+diff --git a/vendor-skels/google_devices/husky/BoardConfig.mk b/vendor-skels/google_devices/husky/BoardConfig.mk
+index 3dbc4cde1..407afca1d 100644
+--- a/vendor-skels/google_devices/husky/BoardConfig.mk
++++ b/vendor-skels/google_devices/husky/BoardConfig.mk
+@@ -112,6 +112,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/husky/firmware/tzsw.img
+ 
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/husky/sepolicy/system_ext/private
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
+ PRODUCT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/husky/sepolicy/product/private
+ BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/husky/sepolicy/vendor
+ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/husky/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/husky/husky.mk b/vendor-skels/google_devices/husky/husky.mk
-index 8094ff978..20ff8d47d 100644
+index 5cc93c784..677e5ce8d 100644
 --- a/vendor-skels/google_devices/husky/husky.mk
 +++ b/vendor-skels/google_devices/husky/husky.mk
-@@ -577,8 +577,6 @@ PRODUCT_PACKAGES += \
+@@ -259,8 +259,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -175,12 +273,37 @@ index 8094ff978..20ff8d47d 100644
      EuiccSupportPixel-P23 \
      EuiccSupportPixelPermissions \
      OemRilHookService \
+diff --git a/vendor-skels/google_devices/kodiak/BoardConfig.mk b/vendor-skels/google_devices/kodiak/BoardConfig.mk
+index 49c31d58b..534059d6b 100644
+--- a/vendor-skels/google_devices/kodiak/BoardConfig.mk
++++ b/vendor-skels/google_devices/kodiak/BoardConfig.mk
+@@ -142,6 +142,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/kodiak/firmware/tzsw.img
+ 
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/kodiak/sepolicy/system_ext/private
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
+ PRODUCT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/kodiak/sepolicy/product/private
+ BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/kodiak/sepolicy/vendor
+ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/kodiak/sepolicy/system_ext/public
+diff --git a/vendor-skels/google_devices/kodiak/kodiak.mk b/vendor-skels/google_devices/kodiak/kodiak.mk
+index b8aba1d72..5e88047a2 100644
+--- a/vendor-skels/google_devices/kodiak/kodiak.mk
++++ b/vendor-skels/google_devices/kodiak/kodiak.mk
+@@ -289,8 +289,6 @@ PRODUCT_PACKAGES += \
+ 
+ # file-based packages
+ PRODUCT_PACKAGES += \
+-    EuiccGoogle \
+-    EuiccGoogleOverlay \
+     EuiccSupportPixel-P23 \
+     EuiccSupportPixelPermissions \
+     PMSPersistApp \
 diff --git a/vendor-skels/google_devices/komodo/BoardConfig.mk b/vendor-skels/google_devices/komodo/BoardConfig.mk
-index e69337705..af45b54cb 100644
+index 204a12e48..0224c8de6 100644
 --- a/vendor-skels/google_devices/komodo/BoardConfig.mk
 +++ b/vendor-skels/google_devices/komodo/BoardConfig.mk
-@@ -75,6 +75,7 @@ AB_OTA_PARTITIONS += \
- TARGET_BOARD_INFO_FILE := vendor/google_devices/komodo/firmware/android-info.txt
+@@ -113,6 +113,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/komodo/firmware/tzsw.img
  
  SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/komodo/sepolicy/system_ext/private
 +SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
@@ -188,10 +311,10 @@ index e69337705..af45b54cb 100644
  BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/komodo/sepolicy/vendor
  SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/komodo/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/komodo/komodo.mk b/vendor-skels/google_devices/komodo/komodo.mk
-index 30ce39a98..17ec484f0 100644
+index 1be92e7c1..4b1334b24 100644
 --- a/vendor-skels/google_devices/komodo/komodo.mk
 +++ b/vendor-skels/google_devices/komodo/komodo.mk
-@@ -592,8 +592,6 @@ PRODUCT_PACKAGES += \
+@@ -270,8 +270,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -200,11 +323,23 @@ index 30ce39a98..17ec484f0 100644
      EuiccSupportPixel-P23 \
      EuiccSupportPixelPermissions \
      OemRilHookService \
+diff --git a/vendor-skels/google_devices/lynx/BoardConfig.mk b/vendor-skels/google_devices/lynx/BoardConfig.mk
+index f335637e7..81d06a4e0 100644
+--- a/vendor-skels/google_devices/lynx/BoardConfig.mk
++++ b/vendor-skels/google_devices/lynx/BoardConfig.mk
+@@ -104,6 +104,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/lynx/firmware/tzsw.img
+ 
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/lynx/sepolicy/system_ext/private
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
+ PRODUCT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/lynx/sepolicy/product/private
+ BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/lynx/sepolicy/vendor
+ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/lynx/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/lynx/lynx.mk b/vendor-skels/google_devices/lynx/lynx.mk
-index d765bc351..076223174 100644
+index 07bf71b3c..eddf890d9 100644
 --- a/vendor-skels/google_devices/lynx/lynx.mk
 +++ b/vendor-skels/google_devices/lynx/lynx.mk
-@@ -567,8 +567,6 @@ PRODUCT_PACKAGES += \
+@@ -252,8 +252,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -214,11 +349,11 @@ index d765bc351..076223174 100644
      EuiccSupportPixelPermissions \
      HbmSVManager \
 diff --git a/vendor-skels/google_devices/mustang/BoardConfig.mk b/vendor-skels/google_devices/mustang/BoardConfig.mk
-index 9cca38fba..08dde8367 100644
+index 93fd8b691..4dea7fa46 100644
 --- a/vendor-skels/google_devices/mustang/BoardConfig.mk
 +++ b/vendor-skels/google_devices/mustang/BoardConfig.mk
-@@ -86,6 +86,7 @@ AB_OTA_PARTITIONS += \
- TARGET_BOARD_INFO_FILE := vendor/google_devices/mustang/firmware/android-info.txt
+@@ -137,6 +137,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/mustang/firmware/tzsw.img
  
  SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/mustang/sepolicy/system_ext/private
 +SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
@@ -226,10 +361,10 @@ index 9cca38fba..08dde8367 100644
  BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/mustang/sepolicy/vendor
  SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/mustang/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/mustang/mustang.mk b/vendor-skels/google_devices/mustang/mustang.mk
-index 4f44cdbaf..2348377e3 100644
+index 6ad0ec6fb..587a2093c 100644
 --- a/vendor-skels/google_devices/mustang/mustang.mk
 +++ b/vendor-skels/google_devices/mustang/mustang.mk
-@@ -598,8 +598,6 @@ PRODUCT_PACKAGES += \
+@@ -282,8 +282,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -238,24 +373,23 @@ index 4f44cdbaf..2348377e3 100644
      EuiccSupportPixel-P23 \
      EuiccSupportPixelPermissions \
      OemRilHookService \
-diff --git a/vendor-skels/google_devices/oriole/oriole.mk b/vendor-skels/google_devices/oriole/oriole.mk
-index c031b121f..6f42bac22 100644
---- a/vendor-skels/google_devices/oriole/oriole.mk
-+++ b/vendor-skels/google_devices/oriole/oriole.mk
-@@ -552,8 +552,6 @@ PRODUCT_PACKAGES += \
+diff --git a/vendor-skels/google_devices/panther/BoardConfig.mk b/vendor-skels/google_devices/panther/BoardConfig.mk
+index 7665d7d3c..db10a6662 100644
+--- a/vendor-skels/google_devices/panther/BoardConfig.mk
++++ b/vendor-skels/google_devices/panther/BoardConfig.mk
+@@ -105,6 +105,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/panther/firmware/tzsw.img
  
- # file-based packages
- PRODUCT_PACKAGES += \
--    EuiccGoogle \
--    EuiccGoogleOverlay \
-     EuiccSupportPixel \
-     EuiccSupportPixelPermissions \
-     HbmSVManager \
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/panther/sepolicy/system_ext/private
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
+ PRODUCT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/panther/sepolicy/product/private
+ BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/panther/sepolicy/vendor
+ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/panther/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/panther/panther.mk b/vendor-skels/google_devices/panther/panther.mk
-index d8c8b4ac3..80c560494 100644
+index 83c5057d3..b52f2c690 100644
 --- a/vendor-skels/google_devices/panther/panther.mk
 +++ b/vendor-skels/google_devices/panther/panther.mk
-@@ -570,8 +570,6 @@ PRODUCT_PACKAGES += \
+@@ -251,8 +251,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -265,11 +399,11 @@ index d8c8b4ac3..80c560494 100644
      EuiccSupportPixelPermissions \
      HbmSVManager \
 diff --git a/vendor-skels/google_devices/rango/BoardConfig.mk b/vendor-skels/google_devices/rango/BoardConfig.mk
-index 7347598a5..5c337433d 100644
+index 12e697912..5346c9dbf 100644
 --- a/vendor-skels/google_devices/rango/BoardConfig.mk
 +++ b/vendor-skels/google_devices/rango/BoardConfig.mk
-@@ -86,6 +86,7 @@ AB_OTA_PARTITIONS += \
- TARGET_BOARD_INFO_FILE := vendor/google_devices/rango/firmware/android-info.txt
+@@ -137,6 +137,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/rango/firmware/tzsw.img
  
  SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/rango/sepolicy/system_ext/private
 +SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
@@ -277,10 +411,10 @@ index 7347598a5..5c337433d 100644
  BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/rango/sepolicy/vendor
  SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/rango/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/rango/rango.mk b/vendor-skels/google_devices/rango/rango.mk
-index 79da5d0fd..bc07df294 100644
+index be6a27637..db9f7da1d 100644
 --- a/vendor-skels/google_devices/rango/rango.mk
 +++ b/vendor-skels/google_devices/rango/rango.mk
-@@ -611,8 +611,6 @@ PRODUCT_PACKAGES += \
+@@ -293,8 +293,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -289,24 +423,23 @@ index 79da5d0fd..bc07df294 100644
      EuiccSupportPixel-P23 \
      EuiccSupportPixelPermissions \
      OemRilHookService \
-diff --git a/vendor-skels/google_devices/raven/raven.mk b/vendor-skels/google_devices/raven/raven.mk
-index b4b7dd1f6..7bc84e728 100644
---- a/vendor-skels/google_devices/raven/raven.mk
-+++ b/vendor-skels/google_devices/raven/raven.mk
-@@ -554,8 +554,6 @@ PRODUCT_PACKAGES += \
+diff --git a/vendor-skels/google_devices/shiba/BoardConfig.mk b/vendor-skels/google_devices/shiba/BoardConfig.mk
+index b7c7e67cd..dd043c240 100644
+--- a/vendor-skels/google_devices/shiba/BoardConfig.mk
++++ b/vendor-skels/google_devices/shiba/BoardConfig.mk
+@@ -112,6 +112,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/shiba/firmware/tzsw.img
  
- # file-based packages
- PRODUCT_PACKAGES += \
--    EuiccGoogle \
--    EuiccGoogleOverlay \
-     EuiccSupportPixel \
-     EuiccSupportPixelPermissions \
-     HbmSVManager \
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/shiba/sepolicy/system_ext/private
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
+ PRODUCT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/shiba/sepolicy/product/private
+ BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/shiba/sepolicy/vendor
+ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/shiba/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/shiba/shiba.mk b/vendor-skels/google_devices/shiba/shiba.mk
-index 311cac53b..f866d3136 100644
+index ebc517c1c..794903fe9 100644
 --- a/vendor-skels/google_devices/shiba/shiba.mk
 +++ b/vendor-skels/google_devices/shiba/shiba.mk
-@@ -573,8 +573,6 @@ PRODUCT_PACKAGES += \
+@@ -256,8 +256,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -316,11 +449,11 @@ index 311cac53b..f866d3136 100644
      EuiccSupportPixelPermissions \
      OemRilHookService \
 diff --git a/vendor-skels/google_devices/stallion/BoardConfig.mk b/vendor-skels/google_devices/stallion/BoardConfig.mk
-index e282e85af..5faab3f30 100644
+index 68c9e62ff..0a50fba49 100644
 --- a/vendor-skels/google_devices/stallion/BoardConfig.mk
 +++ b/vendor-skels/google_devices/stallion/BoardConfig.mk
-@@ -68,6 +68,7 @@ AB_OTA_PARTITIONS += \
- TARGET_BOARD_INFO_FILE := vendor/google_devices/stallion/firmware/android-info.txt
+@@ -106,6 +106,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/stallion/firmware/tzsw.img
  
  SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/stallion/sepolicy/system_ext/private
 +SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
@@ -328,10 +461,10 @@ index e282e85af..5faab3f30 100644
  BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/stallion/sepolicy/vendor
  SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/stallion/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/stallion/stallion.mk b/vendor-skels/google_devices/stallion/stallion.mk
-index 7875f23fe..e67f2fa50 100644
+index cae504545..11539d6ce 100644
 --- a/vendor-skels/google_devices/stallion/stallion.mk
 +++ b/vendor-skels/google_devices/stallion/stallion.mk
-@@ -586,8 +586,6 @@ PRODUCT_PACKAGES += \
+@@ -266,8 +266,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -340,12 +473,24 @@ index 7875f23fe..e67f2fa50 100644
      EuiccSupportPixel-P23 \
      EuiccSupportPixelPermissions \
      OemRilHookService \
+diff --git a/vendor-skels/google_devices/tangorpro/BoardConfig.mk b/vendor-skels/google_devices/tangorpro/BoardConfig.mk
+index abcac76cb..dfad90b1e 100644
+--- a/vendor-skels/google_devices/tangorpro/BoardConfig.mk
++++ b/vendor-skels/google_devices/tangorpro/BoardConfig.mk
+@@ -102,6 +102,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/tangorpro/firmware/tzsw.img
+ 
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/tangorpro/sepolicy/system_ext/private
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
+ PRODUCT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/tangorpro/sepolicy/product/private
+ BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/tangorpro/sepolicy/vendor
+ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/tangorpro/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/tegu/BoardConfig.mk b/vendor-skels/google_devices/tegu/BoardConfig.mk
-index 9baa2afff..1de8a3efb 100644
+index 102d8f687..d05c27f2d 100644
 --- a/vendor-skels/google_devices/tegu/BoardConfig.mk
 +++ b/vendor-skels/google_devices/tegu/BoardConfig.mk
-@@ -68,6 +68,7 @@ AB_OTA_PARTITIONS += \
- TARGET_BOARD_INFO_FILE := vendor/google_devices/tegu/firmware/android-info.txt
+@@ -106,6 +106,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/tegu/firmware/tzsw.img
  
  SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/tegu/sepolicy/system_ext/private
 +SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
@@ -353,10 +498,10 @@ index 9baa2afff..1de8a3efb 100644
  BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/tegu/sepolicy/vendor
  SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/tegu/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/tegu/tegu.mk b/vendor-skels/google_devices/tegu/tegu.mk
-index 21b538b72..85448456b 100644
+index d68cf4613..f2b4c256f 100644
 --- a/vendor-skels/google_devices/tegu/tegu.mk
 +++ b/vendor-skels/google_devices/tegu/tegu.mk
-@@ -588,8 +588,6 @@ PRODUCT_PACKAGES += \
+@@ -263,8 +263,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -366,11 +511,11 @@ index 21b538b72..85448456b 100644
      EuiccSupportPixelPermissions \
      OemRilHookService \
 diff --git a/vendor-skels/google_devices/tokay/BoardConfig.mk b/vendor-skels/google_devices/tokay/BoardConfig.mk
-index ecd83910c..a9ed67f7e 100644
+index 89f95c917..720cd79e2 100644
 --- a/vendor-skels/google_devices/tokay/BoardConfig.mk
 +++ b/vendor-skels/google_devices/tokay/BoardConfig.mk
-@@ -75,6 +75,7 @@ AB_OTA_PARTITIONS += \
- TARGET_BOARD_INFO_FILE := vendor/google_devices/tokay/firmware/android-info.txt
+@@ -113,6 +113,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/tokay/firmware/tzsw.img
  
  SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/tokay/sepolicy/system_ext/private
 +SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
@@ -378,10 +523,10 @@ index ecd83910c..a9ed67f7e 100644
  BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/tokay/sepolicy/vendor
  SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/tokay/sepolicy/system_ext/public
 diff --git a/vendor-skels/google_devices/tokay/tokay.mk b/vendor-skels/google_devices/tokay/tokay.mk
-index 67eac4ffa..e52a53917 100644
+index 7f2a72438..bf8912a46 100644
 --- a/vendor-skels/google_devices/tokay/tokay.mk
 +++ b/vendor-skels/google_devices/tokay/tokay.mk
-@@ -588,8 +588,6 @@ PRODUCT_PACKAGES += \
+@@ -266,8 +266,6 @@ PRODUCT_PACKAGES += \
  
  # file-based packages
  PRODUCT_PACKAGES += \
@@ -390,3 +535,28 @@ index 67eac4ffa..e52a53917 100644
      EuiccSupportPixel-P23 \
      EuiccSupportPixelPermissions \
      OemRilHookService \
+diff --git a/vendor-skels/google_devices/yogi/BoardConfig.mk b/vendor-skels/google_devices/yogi/BoardConfig.mk
+index 3c2a79ae3..b5ff90f2f 100644
+--- a/vendor-skels/google_devices/yogi/BoardConfig.mk
++++ b/vendor-skels/google_devices/yogi/BoardConfig.mk
+@@ -142,6 +142,7 @@ TARGET_RADIO_FILES := \
+     vendor/google_devices/yogi/firmware/tzsw.img
+ 
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/yogi/sepolicy/system_ext/private
++SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += vendor/modern-apps/sepolicy/mosey
+ PRODUCT_PRIVATE_SEPOLICY_DIRS += vendor/google_devices/yogi/sepolicy/product/private
+ BOARD_VENDOR_SEPOLICY_DIRS += vendor/google_devices/yogi/sepolicy/vendor
+ SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += vendor/google_devices/yogi/sepolicy/system_ext/public
+diff --git a/vendor-skels/google_devices/yogi/yogi.mk b/vendor-skels/google_devices/yogi/yogi.mk
+index 2c2aea75c..7f1957d1a 100644
+--- a/vendor-skels/google_devices/yogi/yogi.mk
++++ b/vendor-skels/google_devices/yogi/yogi.mk
+@@ -296,8 +296,6 @@ PRODUCT_PACKAGES += \
+ 
+ # file-based packages
+ PRODUCT_PACKAGES += \
+-    EuiccGoogle \
+-    EuiccGoogleOverlay \
+     EuiccSupportPixel-P23 \
+     EuiccSupportPixelPermissions \
+     PMSPersistApp \

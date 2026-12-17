@@ -1,0 +1,240 @@
+diff --git a/services/core/java/com/android/server/graphics/fonts/FontManagerService.java b/services/core/java/com/android/server/graphics/fonts/FontManagerService.java
+index 9085d4eddccd..8f87ee6e7386 100644
+--- a/services/core/java/com/android/server/graphics/fonts/FontManagerService.java
++++ b/services/core/java/com/android/server/graphics/fonts/FontManagerService.java
+@@ -20,34 +20,51 @@ import android.Manifest;
+ import android.annotation.NonNull;
+ import android.annotation.Nullable;
+ import android.annotation.RequiresPermission;
++import android.app.ActivityManager;
++import android.content.ComponentName;
+ import android.content.Context;
++import android.content.Intent;
++import android.content.om.FabricatedOverlay;
++import android.content.om.OverlayIdentifier;
++import android.content.om.OverlayManagerTransaction;
++import android.content.pm.PackageManager;
++import android.content.pm.ResolveInfo;
++import android.database.ContentObserver;
+ import android.graphics.Typeface;
+ import android.graphics.fonts.FontFamily;
+ import android.graphics.fonts.FontManager;
+ import android.graphics.fonts.FontUpdateRequest;
+ import android.graphics.fonts.SystemFonts;
++import android.net.Uri;
+ import android.os.Build;
+ import android.os.ParcelFileDescriptor;
++import android.os.RemoteException;
+ import android.os.ResultReceiver;
+ import android.os.SharedMemory;
+ import android.os.ShellCallback;
++import android.os.UserHandle;
++import android.provider.Settings;
+ import android.system.ErrnoException;
+ import android.text.FontConfig;
++import android.text.TextUtils;
+ import android.util.AndroidException;
+ import android.util.ArrayMap;
+ import android.util.IndentingPrintWriter;
+ import android.util.Log;
+ import android.util.Slog;
++import android.util.TypedValue;
+ 
+ import com.android.internal.R;
+ import com.android.internal.annotations.GuardedBy;
+ import com.android.internal.graphics.fonts.IFontManager;
++import com.android.internal.os.BackgroundThread;
+ import com.android.internal.security.VerityUtils;
+ import com.android.internal.util.DumpUtils;
+ import com.android.internal.util.Preconditions;
+ import com.android.server.LocalServices;
+ import com.android.server.SystemServerInitThreadPool;
+ import com.android.server.SystemService;
++import com.android.server.om.OverlayManagerInternal;
+ import com.android.text.flags.Flags;
+ 
+ import java.io.File;
+@@ -73,6 +90,12 @@ public final class FontManagerService extends IFontManager.Stub {
+     private static final String FONT_FILES_DIR = "/data/fonts/files";
+     private static final String CONFIG_XML_FILE = "/data/fonts/config/config.xml";
+ 
++    // MAOS: user-selectable system font (Secure key; no public Settings API change).
++    // "default" or unset = Google Sans Flex; "opendyslexic" = OpenDyslexic.
++    static final String KEY_SYSTEM_FONT = "maos_system_font";
++    private static final String SYSTEM_FONT_OPENDYSLEXIC = "opendyslexic";
++    private static final String FONT_OVERLAY_NAME = "maos_font";
++
+     @android.annotation.EnforcePermission(android.Manifest.permission.UPDATE_FONTS)
+     @RequiresPermission(Manifest.permission.UPDATE_FONTS)
+     @Override
+@@ -191,6 +214,10 @@ public final class FontManagerService extends IFontManager.Stub {
+                 // Wait for FontManagerService to start since it will be needed after this point.
+                 mServiceStarted.join();
+             }
++            if (phase == SystemService.PHASE_ACTIVITY_MANAGER_READY) {
++                mServiceStarted.join();
++                mService.onActivityManagerReady();
++            }
+         }
+     }
+ 
+@@ -254,6 +281,10 @@ public final class FontManagerService extends IFontManager.Stub {
+     @Nullable
+     private SharedMemory mSerializedFontMap = null;
+ 
++    @GuardedBy("mSerializedFontMapLock")
++    @Nullable
++    private String mActiveSystemFontFamily = null;
++
+     @GuardedBy("mGenericFamilyMap")
+     private final List<String> mGenericFamilyMap = new ArrayList<String>();
+ 
+@@ -493,8 +524,12 @@ public final class FontManagerService extends IFontManager.Stub {
+         synchronized (mGenericFamilyMap) {
+             genericFamilyMapCopy = new ArrayList<>(mGenericFamilyMap);
+         }
++        final String activeFont;
++        synchronized (mSerializedFontMapLock) {
++            activeFont = mActiveSystemFontFamily;
++        }
+         SharedMemory serializedFontMap = serializeFontMap(
+-                getSystemFontConfig(), genericFamilyMapCopy);
++                getSystemFontConfig(), genericFamilyMapCopy, activeFont);
+         if (serializedFontMap == null) {
+             // Fallback to the preloaded config.
+             serializedFontMap = serializeSystemServerFontMap();
+@@ -502,15 +537,133 @@ public final class FontManagerService extends IFontManager.Stub {
+         setSerializedFontMap(serializedFontMap);
+     }
+ 
++    private void onActivityManagerReady() {
++        mContext.getContentResolver().registerContentObserver(
++                Settings.Secure.getUriFor(KEY_SYSTEM_FONT),
++                false,
++                new ContentObserver(BackgroundThread.getHandler()) {
++                    @Override
++                    public void onChange(boolean selfChange, @Nullable Uri uri, int flags) {
++                        refreshActiveSystemFont(/* isLiveChange= */ true);
++                    }
++                },
++                UserHandle.USER_ALL);
++        refreshActiveSystemFont(/* isLiveChange= */ false);
++    }
++
++    private void refreshActiveSystemFont(boolean isLiveChange) {
++        final String value = Settings.Secure.getStringForUser(
++                mContext.getContentResolver(), KEY_SYSTEM_FONT, UserHandle.USER_SYSTEM);
++        final String family = SYSTEM_FONT_OPENDYSLEXIC.equals(value)
++                ? SYSTEM_FONT_OPENDYSLEXIC : null;
++        final boolean changed;
++        synchronized (mSerializedFontMapLock) {
++            changed = !Objects.equals(mActiveSystemFontFamily, family);
++            mActiveSystemFontFamily = family;
++        }
++        if (changed) {
++            Slog.i(TAG, "System font switched to " + (family != null ? family : "default"));
++            updateSerializedFontMap();
++        }
++        updateSystemFontOverlay(family);
++        if (changed && isLiveChange) {
++            restartLongLivedFontConsumers();
++        }
++    }
++
++    // Long-lived processes (the active keyboard IME and home launcher) load
++    // Typeface.setSystemFontMap once at process start and never exit on app
++    // switch. Kill their UIDs cleanly (without FLAG_STOPPED) on a live toggle
++    // so Android immediately respawns them with the new serialized font map.
++    private void restartLongLivedFontConsumers() {
++        final PackageManager pm = mContext.getPackageManager();
++        final List<String> packages = new ArrayList<>(2);
++        final String defaultIme = Settings.Secure.getStringForUser(
++                mContext.getContentResolver(),
++                Settings.Secure.DEFAULT_INPUT_METHOD,
++                UserHandle.USER_SYSTEM);
++        if (!TextUtils.isEmpty(defaultIme)) {
++            final ComponentName imeComponent = ComponentName.unflattenFromString(defaultIme);
++            if (imeComponent != null && !TextUtils.isEmpty(imeComponent.getPackageName())) {
++                packages.add(imeComponent.getPackageName());
++            }
++        }
++        final Intent homeIntent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
++        final ResolveInfo homeInfo = pm.resolveActivityAsUser(
++                homeIntent, PackageManager.MATCH_DEFAULT_ONLY, UserHandle.USER_SYSTEM);
++        if (homeInfo != null && homeInfo.activityInfo != null
++                && !TextUtils.isEmpty(homeInfo.activityInfo.packageName)) {
++            final String homePkg = homeInfo.activityInfo.packageName;
++            if (!packages.contains(homePkg)) {
++                packages.add(homePkg);
++            }
++        }
++        for (String pkg : packages) {
++            try {
++                final int uid = pm.getPackageUidAsUser(pkg, UserHandle.USER_SYSTEM);
++                ActivityManager.getService().killUid(
++                        UserHandle.getAppId(uid), UserHandle.USER_SYSTEM,
++                        "MAOS system font changed");
++                Slog.i(TAG, "Restarted " + pkg + " for system font change");
++            } catch (PackageManager.NameNotFoundException | RemoteException e) {
++                Slog.w(TAG, "Could not restart " + pkg + " for system font change", e);
++            }
++        }
++    }
++
++    private void updateSystemFontOverlay(@Nullable String family) {
++        final OverlayManagerInternal oms = LocalServices.getService(OverlayManagerInternal.class);
++        if (oms == null) {
++            return;
++        }
++        final OverlayIdentifier id = new OverlayIdentifier("android", FONT_OVERLAY_NAME);
++        final OverlayManagerTransaction.Builder tx = new OverlayManagerTransaction.Builder();
++        if (family != null) {
++            final FabricatedOverlay overlay = new FabricatedOverlay.Builder(
++                    "android", FONT_OVERLAY_NAME, "android").build();
++            overlay.setResourceValue("android:string/config_bodyFontFamily",
++                    TypedValue.TYPE_STRING, family, null);
++            overlay.setResourceValue("android:string/config_bodyFontFamilyMedium",
++                    TypedValue.TYPE_STRING, family, null);
++            overlay.setResourceValue("android:string/config_headlineFontFamily",
++                    TypedValue.TYPE_STRING, family, null);
++            overlay.setResourceValue("android:string/config_headlineFontFamilyMedium",
++                    TypedValue.TYPE_STRING, family, null);
++            tx.registerFabricatedOverlay(overlay);
++            tx.setEnabled(id, true, UserHandle.USER_SYSTEM);
++        } else {
++            if (oms.getOverlayInfo(id, UserHandle.SYSTEM) == null) {
++                return;
++            }
++            tx.unregisterFabricatedOverlay(id);
++        }
++        try {
++            oms.commit(tx.build());
++        } catch (SecurityException | IllegalStateException e) {
++            Slog.w(TAG, "Failed to update system font overlay", e);
++        }
++    }
++
+     @Nullable
+     private static SharedMemory serializeFontMap(
+             FontConfig fontConfig,
+-            List<String> genericFamilyMap
++            List<String> genericFamilyMap,
++            @Nullable String overrideSansSerif
+     ) {
+         final ArrayMap<String, ByteBuffer> bufferCache = new ArrayMap<>();
+         try {
+             final Map<String, FontFamily[]> fallback =
+                     SystemFonts.buildSystemFallback(fontConfig, bufferCache);
++            if (overrideSansSerif != null) {
++                final FontFamily[] override = fallback.get(overrideSansSerif);
++                if (override != null) {
++                    fallback.put("sans-serif", override);
++                    fallback.put("sans-serif-condensed", override);
++                    fallback.put("roboto-flex", override);
++                } else {
++                    Slog.w(TAG, "Requested system font family not found: " + overrideSansSerif);
++                }
++            }
+             final Map<String, Typeface> typefaceMap =
+                     SystemFonts.buildSystemTypefaces(fontConfig, fallback);
+             return Typeface.serializeFontMap(typefaceMap, genericFamilyMap);

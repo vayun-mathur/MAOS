@@ -104,7 +104,7 @@ BUILD="$TAG"
 MANIFEST_URL="https://github.com/GrapheneOS/platform_manifest.git"
 MAOS_GH="https://github.com/vayun-mathur/"     # overlay repo remote (for the local manifest)
 MODERN_APPS_GH="vayun-mathur/Modern-Apps"      # source of the prebuilt APKs
-APPS=(web camera pdf contacts calculator clock files photos appstore keyboard speech calendar music communicate auto euicc backup networklocation findfamily share cast setupwizard logviewer updater parentalcontrols screentime health emergency)
+APPS=(web camera pdf contacts calculator clock files photos appstore keyboard speech calendar music communicate auto euicc backup networklocation findfamily share cast setupwizard logviewer updater parentalcontrols screentime health emergency openassistant rageshake)
 
 # ---- Derived / optional-env config ----
 # ONE shared, device-independent key set (see the "Signing keys" note above).
@@ -113,6 +113,13 @@ MODERN_APPS_SRC="${MODERN_APPS_SRC:-}"
 
 # Plaintext keys are only ever materialized here (RAM-backed), and shredded on exit.
 KEYS_PLAIN="/dev/shm/maos-keys"
+
+# Signing (otatools' signapk) needs JDK 24+ (--enable-native-access); a system
+# java on PATH may be far older. Prefer the tree's bundled JDK 25 when present.
+if [[ -x "$TREE/prebuilts/jdk/jdk25/linux-x86/bin/java" ]]; then
+    export JAVA_HOME="$TREE/prebuilts/jdk/jdk25/linux-x86"
+    export PATH="$JAVA_HOME/bin:$PATH"
+fi
 
 # Prefer user-writable tool installs (a writable `repo` launcher so it can self-update instead
 # of warning, plus anything else we drop in ~/.local/bin) over system copies.
@@ -184,6 +191,12 @@ link_keys() { # link_keys <device> — symlink the shared RAM key set in as keys
 pin_build_number() {
     BUILD="${MAOS_BUILD_NUMBER:-$(date -u +%Y%m%d)00}"
     export BUILD_NUMBER="$BUILD"
+    # Also pin a fresh BUILD_DATETIME for the whole batch. envsetup.sh otherwise
+    # re-exports the datetime from out/build_date.txt (written by the first build
+    # that ever used this out/), so incremental rebuilds keep the original
+    # ro.build.date.utc forever — and the MAOS Updater orders updates by that
+    # date, meaning a rebuilt OS would never be offered as an update.
+    export BUILD_DATETIME="${MAOS_BUILD_DATETIME:-$(date -u +%s)}"
     log "Build number for this run: $BUILD (override with MAOS_BUILD_NUMBER)"
 }
 
@@ -278,6 +291,7 @@ apply_maos_patches() {
                 "frameworks/base:frameworks_base_remote_key_provisioning.patch" \
                 "frameworks/base:frameworks_base_widevine_provisioning.patch" \
                 "frameworks/base:frameworks_base_pure_black.patch" \
+                "frameworks/base:frameworks_base_system_font.patch" \
                 "packages/modules/Connectivity:packages_modules_Connectivity_certificate_transparency.patch" \
                 "frameworks/opt/telephony:frameworks_opt_telephony.patch" \
                 "packages/modules/Permission:permission_roles.patch" \
@@ -291,6 +305,7 @@ apply_maos_patches() {
                 "packages/apps/Settings:packages_apps_Settings_private_dns_ma_dns.patch" \
                 "packages/apps/Settings:packages_apps_Settings_maos_attestation.patch" \
                 "packages/apps/Settings:packages_apps_Settings_pure_black.patch" \
+                "packages/apps/Settings:packages_apps_Settings_system_font.patch" \
                 "packages/apps/SetupWizard2:setupwizard2.patch" \
                 "external/roboto-fonts:roboto_fonts.patch" \
                 "packages/apps/GmsCompat:gmscompat.patch" \
@@ -475,14 +490,21 @@ phase_build() {
     # time. No rm -rf here: builds are incremental and reuse out/; wipe it manually
     # when you want a clean build (GrapheneOS does rm -rf between devices).
     lunch "${DEVICE}-cur-${VARIANT}"
-    # Pixel 6 (Tensor G1: bluejay/raven/oriole) has no separate vendor_kernel_boot image;
-    # every device since the Pixel 6a does. Building vendorkernelbootimage for a Pixel 6 fails.
-    local boot_targets="vendorbootimage vendorkernelbootimage"
-    case "$DEVICE" in bluejay|raven|oriole) boot_targets="vendorbootimage" ;; esac
+    # Android 17 builds are SOONG_ONLY: the old make phony targets
+    # (vendorbootimage/vendorkernelbootimage) are not in the siso graph, and
+    # target-files-package already builds vendor_boot/vendor_kernel_boot as
+    # dependencies. Asking for the phonies fails with "unknown target".
     # BUILD_NUMBER is pinned by the dispatch (pin_build_number); soong honors it so artifacts
     # match. Build device images, target-files AND otatools in one graph pass.
     export BUILD_NUMBER="$BUILD"
-    m $boot_targets target-files-package otatools-package
+    # The Soong *-build.prop generators do not take BUILD_DATETIME as an input,
+    # so their intermediates never re-run and ro.build.date.utc stays at the
+    # first build's date — which makes rebuilt OSes invisible to the Updater
+    # (it orders by build date). Force regeneration so the pinned datetime
+    # actually lands in the props.
+    rm -rf out/soong/.intermediates/build/soong/*-build.prop \
+        out/soong/.intermediates/build/soong/ramdisk-build.prop
+    m target-files-package otatools-package
     # Stage <device>-target_files.zip + <device>-otatools.zip into releases/<build>/ so the
     # release phase runs decoupled from out/ (hence in parallel across devices). finalize.sh
     # reads BUILD_NUMBER/OUT/ANDROID_HOST_OUT/TARGET_PRODUCT from the lunch'd env.

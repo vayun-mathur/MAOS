@@ -1,10 +1,10 @@
 diff --git a/PermissionController/AndroidManifest.xml b/PermissionController/AndroidManifest.xml
-index cfe6d6ff6b..50ceb7af7e 100644
+index d597c8da3b..8c3fc004e6 100644
 --- a/PermissionController/AndroidManifest.xml
 +++ b/PermissionController/AndroidManifest.xml
-@@ -74,6 +74,8 @@
-     <uses-permission android:name="android.permission.READ_LOCATION_BYPASS_ALLOWLIST" />
-     <uses-permission android:name="android.permission.MANAGE_READ_SCREEN_CONTEXT_REQUEST" />
+@@ -77,6 +77,8 @@
+     <uses-permission android:name="android.permission.PERSONAL_CONTEXT_WRITE_SETTINGS" />
+     <uses-permission android:name="android.permission.QUERY_ALLOWLIST" />
  
 +    <!-- MAOS: opt out of the GrapheneOS Sensors permission (never requested nor granted). -->
 +    <uses-permission android:name="com.vayunmathur.permission.SENSORS_OPTOUT" />
@@ -12,10 +12,10 @@ index cfe6d6ff6b..50ceb7af7e 100644
              android:label="@string/app_name"
              android:icon="@drawable/ic_permission_controller_app_icon"
 diff --git a/PermissionController/res/xml/roles.xml b/PermissionController/res/xml/roles.xml
-index dadfd1bf3a..bcc93965c4 100644
+index 67b3a301fd..faee2f68a1 100644
 --- a/PermissionController/res/xml/roles.xml
 +++ b/PermissionController/res/xml/roles.xml
-@@ -1286,6 +1286,7 @@
+@@ -1294,6 +1294,7 @@
      <role
          name="android.app.role.COMPANION_DEVICE_APP_STREAMING"
          behavior="v33.CompanionDeviceAppStreamingRoleBehavior"
@@ -23,11 +23,11 @@ index dadfd1bf3a..bcc93965c4 100644
          exclusive="false"
          exclusivity="none"
          minSdkVersion="33"
-diff --git a/PermissionController/src/com/android/permissioncontroller/hibernation/HibernationPolicy.kt b/PermissionController/src/com/android/permissioncontroller/hibernation/HibernationPolicy.kt
-index 5777343127..67c647749b 100644
---- a/PermissionController/src/com/android/permissioncontroller/hibernation/HibernationPolicy.kt
-+++ b/PermissionController/src/com/android/permissioncontroller/hibernation/HibernationPolicy.kt
-@@ -126,6 +126,9 @@ private val HIBERNATION_EXEMPT_SYSTEM_PACKAGES =
+diff --git a/PermissionController/src/com/android/permissioncontroller/hibernation/HibernationUtils.kt b/PermissionController/src/com/android/permissioncontroller/hibernation/HibernationUtils.kt
+index 5b21ea925d..830c2173ed 100644
+--- a/PermissionController/src/com/android/permissioncontroller/hibernation/HibernationUtils.kt
++++ b/PermissionController/src/com/android/permissioncontroller/hibernation/HibernationUtils.kt
+@@ -36,6 +36,9 @@ private val HIBERNATION_EXEMPT_SYSTEM_PACKAGES =
          "app.attestation.auditor",
          "app.grapheneos.apps",
          "app.seamlessupdate.client",
@@ -36,7 +36,7 @@ index 5777343127..67c647749b 100644
 +        "com.vayunmathur.updater",
      )
  
- private var SKIP_NEXT_RUN = false
+ internal fun isHibernationExemptSystemPackage(packageName: String, applicationFlags: Int): Boolean =
 diff --git a/SafetyCenter/Resources/AndroidManifest.xml b/SafetyCenter/Resources/AndroidManifest.xml
 index 8129ddb01c..452246f827 100644
 --- a/SafetyCenter/Resources/AndroidManifest.xml

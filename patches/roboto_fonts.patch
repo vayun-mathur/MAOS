@@ -1,5 +1,5 @@
 diff --git a/font_config.json b/font_config.json
-index 5e46ece..9b44e99 100644
+index 1a7c1df..6a456ca 100644
 --- a/font_config.json
 +++ b/font_config.json
 @@ -1,10 +1,19 @@
@@ -57,3 +57,51 @@ index 5e46ece..9b44e99 100644
                  }
              }
          ]
+@@ -37,5 +65,47 @@
+             }
+         ],
+         "preload": "always"
++    },
++    {
++        // MAOS: explicit named family for Google Sans Flex so Settings can reference it
++        // even when sans-serif is switched to OpenDyslexic.
++        "name": "google-sans-flex",
++        "fonts": [
++            {
++                "file": "GoogleSansFlex.ttf",
++                "supportedAxes": "wght",
++                "axes": {
++                    "wdth": "100"
++                }
++            }
++        ]
++    },
++    {
++        // MAOS: OpenDyslexic accessibility system font (SIL OFL 1.1). Selected via
++        // Settings -> Display size and text -> Font (Secure key maos_system_font).
++        // Uses the same roboto-latin + Noto fallback chain for missing glyphs.
++        "name": "opendyslexic",
++        "fonts": [
++            {
++                "file": "OpenDyslexic-Regular.otf",
++                "weight": "400",
++                "style": "normal"
++            },
++            {
++                "file": "OpenDyslexic-Italic.otf",
++                "weight": "400",
++                "style": "italic"
++            },
++            {
++                "file": "OpenDyslexic-Bold.otf",
++                "weight": "700",
++                "style": "normal"
++            },
++            {
++                "file": "OpenDyslexic-BoldItalic.otf",
++                "weight": "700",
++                "style": "italic"
++            }
++        ]
+     }
+ ]

@@ -1,0 +1,168 @@
+diff --git a/res/values/maos_system_font.xml b/res/values/maos_system_font.xml
+new file mode 100644
+index 00000000000..c4b7929e96f
+--- /dev/null
++++ b/res/values/maos_system_font.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- MAOS: dyslexic font toggle strings (Display size and text).
++     Dedicated file so this patch shares no hunks with strings.xml. -->
++<resources>
++    <string name="maos_system_font_title">Dyslexic font</string>
++    <string name="maos_system_font_summary">Use OpenDyslexic as the system font</string>
++    <string name="maos_system_font_purpose">Toggle OpenDyslexic system font</string>
++    <string name="maos_system_font_keywords">font, typeface, dyslexia, dyslexic, opendyslexic</string>
++</resources>
+diff --git a/src/com/android/settings/accessibility/textreading/dialogs/TextReadingResetDialog.kt b/src/com/android/settings/accessibility/textreading/dialogs/TextReadingResetDialog.kt
+index 1c8eeff5a6a..2e2e287f645 100644
+--- a/src/com/android/settings/accessibility/textreading/dialogs/TextReadingResetDialog.kt
++++ b/src/com/android/settings/accessibility/textreading/dialogs/TextReadingResetDialog.kt
+@@ -31,7 +31,9 @@ import com.android.settings.accessibility.textreading.data.FontSizeDataStore
+ import com.android.settings.accessibility.textreading.data.OutlineTextDataStore
+ import com.android.settings.accessibility.textreading.ui.BoldTextPreference
+ import com.android.settings.accessibility.textreading.ui.OutlineTextPreference
++import com.android.settings.accessibility.textreading.ui.SystemFontPreference
+ import com.android.settings.core.instrumentation.InstrumentedDialogFragment
++import com.android.settingslib.datastore.SettingsSecureStore
+ 
+ /**
+  * Dialog to confirm resetting text and reading options.
+@@ -72,6 +74,8 @@ class TextReadingResetDialog : InstrumentedDialogFragment() {
+         FontSizeDataStore(requireContext()).resetToDefault()
+         BoldTextDataStore(requireContext()).setBoolean(BoldTextPreference.KEY, false)
+         OutlineTextDataStore(requireContext()).setBoolean(OutlineTextPreference.KEY, false)
++        SettingsSecureStore.get(requireContext())
++            .setString(SystemFontPreference.KEY, SystemFontPreference.VALUE_DEFAULT)
+ 
+         Toast.makeText(
+                 requireContext(),
+diff --git a/src/com/android/settings/accessibility/textreading/ui/SystemFontPreference.kt b/src/com/android/settings/accessibility/textreading/ui/SystemFontPreference.kt
+new file mode 100644
+index 00000000000..bec7eb81f46
+--- /dev/null
++++ b/src/com/android/settings/accessibility/textreading/ui/SystemFontPreference.kt
+@@ -0,0 +1,112 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.accessibility.textreading.ui
++
++import android.content.Context
++import com.android.settings.R
++import com.android.settingslib.datastore.AbstractKeyedDataObservable
++import com.android.settingslib.datastore.DataChangeReason
++import com.android.settingslib.datastore.HandlerExecutor
++import com.android.settingslib.datastore.KeyValueStore
++import com.android.settingslib.datastore.KeyedObserver
++import com.android.settingslib.datastore.SettingsSecureStore
++import com.android.settingslib.metadata.ReadWritePermit
++import com.android.settingslib.metadata.SensitivityLevel
++import com.android.settingslib.metadata.SwitchPreference
++import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
++import com.android.settingslib.preference.SwitchPreferenceBinding
++
++/**
++ * MAOS: on/off toggle for the OpenDyslexic accessibility system font under
++ * Display size and text (both Display and Accessibility entry points). Writes
++ * Settings.Secure `maos_system_font` ("opendyslexic" when on, "default" when
++ * off), observed by FontManagerService.
++ */
++class SystemFontPreference(
++    context: Context,
++    val isUiOnly: Boolean,
++) :
++    SwitchPreference(
++        key = KEY,
++        purpose = R.string.maos_system_font_purpose,
++        title = R.string.maos_system_font_title,
++        summary = R.string.maos_system_font_summary,
++    ),
++    SwitchPreferenceBinding {
++
++    private val storage by lazy { DyslexicFontDataStore(context) }
++
++    override val keywords: Int
++        get() = R.string.maos_system_font_keywords
++
++    override val sensitivityLevel
++        get() = SensitivityLevel.NO_SENSITIVITY
++
++    override fun tags(context: Context): Array<String> {
++        if (isUiOnly) {
++            return arrayOf(UI_ONLY_PREFERENCE)
++        }
++        return super.tags(context)
++    }
++
++    override fun getReadPermissions(context: Context) = SettingsSecureStore.getReadPermissions()
++
++    override fun getWritePermissions(context: Context) = SettingsSecureStore.getWritePermissions()
++
++    override fun getReadPermit(context: Context, callingPid: Int, callingUid: Int) =
++        ReadWritePermit.ALLOW
++
++    override fun getWritePermit(context: Context, callingPid: Int, callingUid: Int) =
++        ReadWritePermit.ALLOW
++
++    override fun storage(context: Context): KeyValueStore = storage
++
++    private class DyslexicFontDataStore(context: Context) :
++        AbstractKeyedDataObservable<String>(), KeyedObserver<String>, KeyValueStore {
++
++        private val settingsStore = SettingsSecureStore.get(context)
++
++        override fun contains(key: String) = key == KEY
++
++        @Suppress("UNCHECKED_CAST")
++        override fun <T : Any> getValue(key: String, valueType: Class<T>): T? =
++            (settingsStore.getString(KEY) == VALUE_OPENDYSLEXIC) as T?
++
++        override fun <T : Any> setValue(key: String, valueType: Class<T>, value: T?) {
++            if (value !is Boolean) return
++            settingsStore.setString(KEY, if (value) VALUE_OPENDYSLEXIC else VALUE_DEFAULT)
++        }
++
++        override fun onFirstObserverAdded() {
++            settingsStore.addObserver(KEY, this, HandlerExecutor.main)
++        }
++
++        override fun onLastObserverRemoved() {
++            settingsStore.removeObserver(KEY, this)
++        }
++
++        override fun onKeyChanged(key: String, reason: Int) {
++            notifyChange(DataChangeReason.UPDATE)
++        }
++    }
++
++    companion object {
++        const val KEY = "maos_system_font"
++        const val VALUE_DEFAULT = "default"
++        const val VALUE_OPENDYSLEXIC = "opendyslexic"
++    }
++}
+diff --git a/src/com/android/settings/accessibility/textreading/ui/TextReadingScreen.kt b/src/com/android/settings/accessibility/textreading/ui/TextReadingScreen.kt
+index 967798aea21..d0aa26edbee 100644
+--- a/src/com/android/settings/accessibility/textreading/ui/TextReadingScreen.kt
++++ b/src/com/android/settings/accessibility/textreading/ui/TextReadingScreen.kt
+@@ -88,6 +88,7 @@ abstract class BaseTextReadingScreen(val isUiOnly: Boolean) : PreferenceScreenMi
+                 title = R.string.category_title_text_style,
+             ) +=
+                 {
++                    +SystemFontPreference(context, isUiOnly)
+                     +BoldTextPreference(context, entryPoint, isUiOnly)
+                     +OutlineTextPreference(context, entryPoint, isUiOnly)
+                 }

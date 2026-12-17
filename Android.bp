@@ -516,3 +516,38 @@ android_app_import {
         enabled: false,
     },
 }
+
+// OpenAssistant is PRIVILEGED: it is the system digital assistant (its
+// VoiceInteractionService is the default assistant surface) and its optional
+// DSP wake word creates an AlwaysOnHotwordDetector, which the platform only
+// permits for holders of MANAGE_HOTWORD_DETECTION (internal|preinstalled).
+// As a priv-app preinstalled in the image with that permission allowlisted in
+// privapp-permissions-modern-apps.xml, the grant is made at install time; a
+// sideloaded copy can never hold it and the app reports that honestly.
+android_app_import {
+    name: "ModernAppsOpenAssistant",
+    apk: "prebuilts/openassistant-release.apk",
+    presigned: true,
+    preprocessed: true,
+    privileged: true,
+    product_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// Rageshake is a standalone headless product app (no launcher icon, no
+// INTERNET, no privileged permissions). It deliberately omits SENSORS_OPTOUT
+// so MAOS grants it GrapheneOS's OTHER_SENSORS permission while every other
+// Modern App opts out of Sensors and binds to RageshakeService (resolved via
+// MATCH_SYSTEM_ONLY) for shake-to-report triggers only.
+android_app_import {
+    name: "ModernAppsRageshake",
+    apk: "prebuilts/rageshake-release.apk",
+    presigned: true,
+    preprocessed: true,
+    product_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}

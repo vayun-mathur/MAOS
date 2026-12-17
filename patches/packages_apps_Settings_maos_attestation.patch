@@ -1,8 +1,8 @@
 diff --git a/res/values/strings_ext.xml b/res/values/strings_ext.xml
-index 0ac5bf5656d..52caca80bf5 100644
+index 4a2d2736b11..4ce78f21991 100644
 --- a/res/values/strings_ext.xml
 +++ b/res/values/strings_ext.xml
-@@ -371,4 +371,26 @@ For compatibility, this app can still see clipboard metadata, such as whether an
+@@ -375,4 +375,26 @@ For compatibility, this app can still see clipboard metadata, such as whether an
      <string name="app_clipboard_read_shared_uid_warning">"The clipboard access setting, blocked access message setting, and temporary Paste access are shared among these apps:
  %1$s"</string>
  
@@ -11,7 +11,7 @@ index 0ac5bf5656d..52caca80bf5 100644
 +    <string name="maos_attestation_never">Not verified yet. Tap Verify.</string>
 +    <string name="maos_attestation_last">%1$s (%2$s) at %3$s</string>
 +    <string name="maos_attestation_verify_title">Verify</string>
-+    <string name="maos_attestation_verify_summary">Ask the MAOS server for a fresh challenge for your session and answer it with a one-time hardware attestation. The verdict shown here is the server's, not this device's.</string>
++    <string name="maos_attestation_verify_summary">Ask the MAOS server for a fresh challenge for your session and answer it with a one-time hardware attestation. The verdict shown here is the server\'s, not this device\'s.</string>
 +    <string name="maos_attestation_session_title">Session code</string>
 +    <string name="maos_attestation_session_summary">Start at maproj.org/attest, then enter the session code it shows here. Long-press the field to paste.</string>
 +    <string name="maos_attestation_scan_title">Scan QR code</string>
@@ -24,7 +24,7 @@ index 0ac5bf5656d..52caca80bf5 100644
 +    <string name="maos_attestation_result_title">Your verification</string>
 +    <string name="maos_attestation_result_summary">See your verification: maproj.org/attest — code %1$s\n%2$s</string>
 +    <string name="maos_attestation_about_title">How this works</string>
-+    <string name="maos_attestation_about_summary">A hardware-backed key (StrongBox where available, otherwise the trusted execution environment) is generated with a one-time server challenge. Its certificate chain is sent to api.maproj.org, which verifies it up to Google's hardware attestation root and checks that verified boot is Verified and the device is locked. No approval is needed: any device with valid hardware evidence gets a verdict. After verifying, see the result on the page that gave you the session code; this screen also shows a receipt code for reopening it. This page never grades itself.</string>
++    <string name="maos_attestation_about_summary">A hardware-backed key (StrongBox where available, otherwise the trusted execution environment) is generated with a one-time server challenge. Its certificate chain is sent to api.maproj.org, which verifies it up to Google\'s hardware attestation root and checks that verified boot is Verified and the device is locked. No approval is needed: any device with valid hardware evidence gets a verdict. After verifying, see the result on the page that gave you the session code; this screen also shows a receipt code for reopening it. This page never grades itself.</string>
 +    <string name="maos_attestation_entry_title">Device attestation</string>
 +    <string name="maos_attestation_entry_summary">Server-verified hardware attestation</string>
 +

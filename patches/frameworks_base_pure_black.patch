@@ -1,84 +1,254 @@
-diff --git a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
-index 1a5afa3ba8d4..2fe443bb8ba4 100644
---- a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
-+++ b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
-@@ -130,6 +130,21 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
+diff --git a/services/core/java/com/android/server/theming/ThemeEventDispatcher.java b/services/core/java/com/android/server/theming/ThemeEventDispatcher.java
+index 414534c9abe7..476c48b9235f 100644
+--- a/services/core/java/com/android/server/theming/ThemeEventDispatcher.java
++++ b/services/core/java/com/android/server/theming/ThemeEventDispatcher.java
+@@ -91,6 +91,13 @@ public interface ThemeEventDispatcher {
+      */
+     void onThemeSettingsChanged(int userId);
  
-     private static final String KEY_COLOR_PALETTE_VERSION = "global_color_palette_version";
++    /**
++     * Called when MAOS Pure Black mode is toggled for a user.
++     *
++     * @param userId The ID of the user whose Pure Black setting changed.
++     */
++    void onPureBlackChanged(int userId);
++
+     /**
+      * Checks if the theme state for the given user is currently loaded in memory.
+      *
+diff --git a/services/core/java/com/android/server/theming/ThemeEventObserver.java b/services/core/java/com/android/server/theming/ThemeEventObserver.java
+index 3efdcf3d0886..08942b38e060 100644
+--- a/services/core/java/com/android/server/theming/ThemeEventObserver.java
++++ b/services/core/java/com/android/server/theming/ThemeEventObserver.java
+@@ -133,6 +133,11 @@ public class ThemeEventObserver {
+                 Settings.Secure.getUriFor(Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES),
+                 false, mThemeSettingsObserver, UserHandle.USER_ALL);
+ 
++        // MAOS: re-apply immediately when Pure Black is toggled in Settings.
++        resolver.registerContentObserver(
++                Settings.Secure.getUriFor(ThemeOverlayHelper.KEY_PURE_BLACK_ENABLED),
++                false, mPureBlackObserver, UserHandle.USER_ALL);
++
+         // Overlay Changes
+         final IntentFilter filter = new IntentFilter();
+         filter.addAction(Intent.ACTION_OVERLAY_CHANGED);
+@@ -244,4 +249,20 @@ public class ThemeEventObserver {
+             Trace.traceEnd(Trace.TRACE_TAG_SYSTEM_SERVER);
+         }
+     }
++
++    final ContentObserver mPureBlackObserver = new ContentObserver(
++            BackgroundThread.getHandler()) {
++        @Override
++        public void onChange(boolean selfChange, @NonNull Collection<Uri> uris, int flags,
++                int userId) {
++            handlePureBlackChanged(userId);
++        }
++    };
++
++    void handlePureBlackChanged(int userId) {
++        if (mEnvironment.shouldIgnoreEventForUser(userId, "onPureBlackChanged")) {
++            return;
++        }
++        mDispatcher.onPureBlackChanged(userId);
++    }
+ }
+diff --git a/services/core/java/com/android/server/theming/ThemeManagerImpl.java b/services/core/java/com/android/server/theming/ThemeManagerImpl.java
+index ae74f9e6ca02..c850205973f7 100644
+--- a/services/core/java/com/android/server/theming/ThemeManagerImpl.java
++++ b/services/core/java/com/android/server/theming/ThemeManagerImpl.java
+@@ -684,6 +684,14 @@ public class ThemeManagerImpl implements ThemeManagerInternal, ThemeEventDispatc
+         mStateManager.onContrastChange(userId, contrast);
+     }
+ 
++    /**
++     * Called when MAOS Pure Black mode is toggled for a user.
++     */
++    @Override
++    public void onPureBlackChanged(int userId) {
++        mStateManager.onPureBlackChange(userId);
++    }
++
+     /**
+      * Called when a profile is added.
+      */
+diff --git a/services/core/java/com/android/server/theming/ThemeManagerService.java b/services/core/java/com/android/server/theming/ThemeManagerService.java
+index f22af2c3f789..e0a039f36147 100644
+--- a/services/core/java/com/android/server/theming/ThemeManagerService.java
++++ b/services/core/java/com/android/server/theming/ThemeManagerService.java
+@@ -82,7 +82,7 @@ public class ThemeManagerService extends SystemService {
+         mEnvironment = themeEnvironment != null ? themeEnvironment
+                 : new ThemeEnvironment(context, systemPropertiesReader);
+ 
+-        ThemeOverlayHelper overlayHelper = new ThemeOverlayHelper();
++        ThemeOverlayHelper overlayHelper = new ThemeOverlayHelper(context);
+         mStateManager = themeStateManager != null ? themeStateManager : new ThemeStateManager(
+                 context, mEnvironment);
+         mThemeWallpaperManager = new ThemeWallpaperManager();
+diff --git a/services/core/java/com/android/server/theming/ThemeOverlayHelper.java b/services/core/java/com/android/server/theming/ThemeOverlayHelper.java
+index 262351d77f58..503a998f9c5d 100644
+--- a/services/core/java/com/android/server/theming/ThemeOverlayHelper.java
++++ b/services/core/java/com/android/server/theming/ThemeOverlayHelper.java
+@@ -19,14 +19,17 @@ package com.android.server.theming;
+ import static android.util.TypedValue.TYPE_INT_COLOR_ARGB8;
+ 
+ import android.annotation.Hide;
++import android.annotation.Nullable;
+ import android.content.Context;
+ import android.content.om.FabricatedOverlay;
+ import android.content.om.OverlayIdentifier;
+ import android.content.om.OverlayInfo;
+ import android.content.om.OverlayManagerTransaction;
+ import android.content.res.Resources;
++import android.graphics.Color;
+ import android.os.Trace;
+ import android.os.UserHandle;
++import android.provider.Settings;
+ import android.util.Slog;
+ 
+ import com.android.internal.R;
+@@ -58,10 +61,43 @@ public class ThemeOverlayHelper {
+ 
+     private static final String OVERLAY_NAME_DYNAMIC = "dynamic";
  
 +    // MAOS: Pure Black appearance mode. An alternative to (tonal) Dark alongside Light:
 +    // Light = night off, Dark = night on + this key 0, Pure Black = night on + this key 1.
 +    // Night mode itself stays on for Pure Black so isSystemInDarkTheme()/uiMode consumers
 +    // keep seeing dark; only the system_*_dark surface colours handed to Material You
 +    // (dynamic colour) apps are collapsed to true black. Written by Settings
-+    // (PureBlackModeStorage, same literal) and observed below for instant re-apply.
-+    // Deliberately a plain Secure key, not a public Settings API: no API-surface change.
++    // (PureBlackModeStorage, same literal) and observed in ThemeEventObserver for instant
++    // re-apply. Deliberately a plain Secure key, not a public Settings API.
 +    static final String KEY_PURE_BLACK_ENABLED = "maos_pure_black_enabled";
 +
-+    // Dynamic-colour roles whose dark value becomes #000000 in Pure Black. Only the
-+    // lowest surface tier: containers keep their tonal steps so dialogs/cards/sheets
-+    // stay distinguishable from the background (and on_* contrast pairs stay valid).
++    // Dynamic-colour roles whose dark value becomes #000000 in Pure Black.
++    // Includes surface_container because Android 17's Material 3 Expressive
++    // Settings (and NavigationBar / Keyboard / M3E screens) paint their main
++    // canvas with surface_container while cards sit on surface_container_low /
++    // surface_container_high / surface_container_highest / surface_bright.
 +    private static final Set<String> PURE_BLACK_DARK_ROLES = Set.of(
-+            "background", "surface", "surface_dim", "surface_container_lowest");
++            "background", "surface", "surface_dim", "surface_container_lowest",
++            "surface_container");
 +
-     // The wallpaper colors source is always the home wallpaper.
-     private static final int WALLPAPER_COLORS_SOURCE = WallpaperManager.FLAG_SYSTEM;
+     private final OverlayManagerInternal mOverlayManager;
++    @Nullable
++    private final Context mContext;
  
-@@ -559,6 +574,21 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
-                     }
-                 },
-                 UserHandle.USER_ALL);
-+        // MAOS: re-apply immediately when Pure Black is toggled in Settings.
-+        mSecureSettings.registerContentObserverForUserSync(
-+                KEY_PURE_BLACK_ENABLED,
-+                false,
-+                new ContentObserver(mBgHandler) {
-+                    @Override
-+                    public void onChange(boolean selfChange, Collection<Uri> collection,
-+                            int flags, int userId) {
-+                        if (mCurrentUser != userId) {
-+                            return;
-+                        }
-+                        reevaluateSystemTheme(true /* forceReload */);
-+                    }
-+                },
-+                UserHandle.USER_ALL);
-         int userId = mCurrentUser;
-         UiModeManager uiModeManager = mUiModeManagerProvider.forUser(UserHandle.of(userId));
-         uiModeManager.addContrastChangeListener(mMainExecutor, mContrastChangeListener);
-@@ -745,16 +775,27 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
+     ThemeOverlayHelper() {
++        this(null);
++    }
++
++    ThemeOverlayHelper(@Nullable Context context) {
+         mOverlayManager = LocalServices.getService(OverlayManagerInternal.class);
++        mContext = context;
++    }
++
++    private boolean isPureBlackEnabled(int userId) {
++        if (mContext == null) {
++            return false;
++        }
++        return Settings.Secure.getIntForUser(
++                mContext.getContentResolver(), KEY_PURE_BLACK_ENABLED, 0, userId) == 1;
+     }
+ 
+     /**
+@@ -165,7 +201,13 @@ public class ThemeOverlayHelper {
+                     && checkColorMatch(res, android.R.color.system_primary_container_dark,
+                     darkScheme.getMaterialScheme().getPrimaryContainer()) && checkColorMatch(res,
+                     android.R.color.system_primary_container_light,
+-                    lightScheme.getMaterialScheme().getPrimaryContainer());
++                    lightScheme.getMaterialScheme().getPrimaryContainer())
++                    && checkColorMatch(res, android.R.color.system_surface_dark,
++                    isPureBlackEnabled(userId) ? Color.BLACK
++                            : darkScheme.getMaterialScheme().getSurface())
++                    && checkColorMatch(res, android.R.color.system_surface_container_dark,
++                    isPureBlackEnabled(userId) ? Color.BLACK
++                            : darkScheme.getMaterialScheme().getSurfaceContainer());
+ 
+             return result;
+         } catch (Resources.NotFoundException e) {
+@@ -343,21 +385,23 @@ public class ThemeOverlayHelper {
+             FabricatedOverlay overlay = new FabricatedOverlay.Builder(ANDROID_PACKAGE,
+                     OVERLAY_NAME_DYNAMIC + "_" + userId, ANDROID_PACKAGE).build();
+ 
++            final boolean pureBlack = isPureBlackEnabled(userId);
++
+             // Neutral palette
+             assignColorsToOverlay(overlay, DynamicColors.getAllNeutralPalette(),
+-                    lightColorScheme, darkColorScheme, "neutral");
++                    lightColorScheme, darkColorScheme, "neutral", pureBlack);
+ 
+             // Accent palette
+             assignColorsToOverlay(overlay, DynamicColors.getAllAccentPalette(),
+-                    lightColorScheme, darkColorScheme, "accent");
++                    lightColorScheme, darkColorScheme, "accent", pureBlack);
+ 
+             //Themed Colors
+             assignColorsToOverlay(overlay, DynamicColors.getAllDynamicColorsMapped(),
+-                    lightColorScheme, darkColorScheme, "dynamic");
++                    lightColorScheme, darkColorScheme, "dynamic", pureBlack);
+ 
+             //Custom Colors
+             assignColorsToOverlay(overlay, DynamicColors.getCustomColorsMapped(),
+-                    lightColorScheme, darkColorScheme, "custom");
++                    lightColorScheme, darkColorScheme, "custom", pureBlack);
+ 
+             return overlay;
+         } finally {
+@@ -367,14 +411,19 @@ public class ThemeOverlayHelper {
  
      private void assignColorsToOverlay(FabricatedOverlay overlay,
-             Map<String, DynamicColor> colors) {
-+        final boolean pureBlack = isPureBlackEnabled();
-         colors.forEach((name, color) -> {
-             String prefix = "android:color/system_" + name;
+             Map<String, DynamicColor> colors, ColorScheme lightColorScheme,
+-            ColorScheme darkColorScheme, String category) {
++            ColorScheme darkColorScheme, String category, boolean pureBlack) {
+         final Map<String, int[]> resolvedColors = new HashMap<>(colors.size());
  
-             overlay.setResourceValue(prefix + "_light", TYPE_INT_COLOR_ARGB8,
-                     color.getArgb(mLightColorScheme.getMaterialScheme()), null);
+         // 1. Calculate all Monet values
+         Trace.traceBegin(Trace.TRACE_TAG_SYSTEM_SERVER, "ThemeManager: calculate_" + category);
+         colors.forEach((name, color) -> {
+             int lightArgb = color.getArgb(lightColorScheme.getMaterialScheme());
+-            int darkArgb = color.getArgb(darkColorScheme.getMaterialScheme());
 +            // MAOS Pure Black: collapse only the dark surface canvas to true black.
 +            // The _dark resources are only resolved in night mode, and Settings only
 +            // offers Pure Black together with dark theme, so light is never affected.
 +            int darkArgb = (pureBlack && PURE_BLACK_DARK_ROLES.contains(name))
 +                    ? Color.BLACK
-+                    : color.getArgb(mDarkColorScheme.getMaterialScheme());
-             overlay.setResourceValue(prefix + "_dark", TYPE_INT_COLOR_ARGB8,
--                    color.getArgb(mDarkColorScheme.getMaterialScheme()), null);
-+                    darkArgb, null);
++                    : color.getArgb(darkColorScheme.getMaterialScheme());
+             resolvedColors.put(name, new int[]{lightArgb, darkArgb});
          });
+         Trace.traceEnd(Trace.TRACE_TAG_SYSTEM_SERVER);
+diff --git a/services/core/java/com/android/server/theming/ThemeStateManager.java b/services/core/java/com/android/server/theming/ThemeStateManager.java
+index 188eee1a8efe..6ec197a57883 100644
+--- a/services/core/java/com/android/server/theming/ThemeStateManager.java
++++ b/services/core/java/com/android/server/theming/ThemeStateManager.java
+@@ -105,7 +105,7 @@ public class ThemeStateManager {
+      */
+     void onServicesReady() {
+         if (mThemeOverlayHelper == null) {
+-            mThemeOverlayHelper = new ThemeOverlayHelper();
++            mThemeOverlayHelper = new ThemeOverlayHelper(mContext);
+         }
+ 
+         mCurrentUserId = mEnvironment.getCurrentUserId();
+@@ -192,6 +192,22 @@ public class ThemeStateManager {
+         reevaluateSystemTheme();
      }
  
-+    private boolean isPureBlackEnabled() {
-+        return mSecureSettings.getIntForUser(KEY_PURE_BLACK_ENABLED, 0, mCurrentUser) != 0;
++    /**
++     * Called when MAOS Pure Black mode is toggled for a user.
++     */
++    @VisibleForTesting(visibility = VisibleForTesting.Visibility.PACKAGE)
++    public void onPureBlackChange(int userId) {
++        if (!hasState(userId)) {
++            return;
++        }
++        ThemeStatePair statePair = getState(userId);
++        if (statePair.areUpdatesDeferredOnLock()) {
++            statePair.setDeferUpdatesOnLock(false);
++        }
++        statePair.forceUpdate();
++        reevaluateSystemTheme();
 +    }
 +
      /**
-      * Checks if the color scheme in mColorScheme matches the current system palettes.
+      * Called when the setup process is completed for a user.
       *
-@@ -1037,5 +1078,6 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
-         pw.println("mAcceptColorEvents=" + mAcceptColorEvents);
-         pw.println("mDeferredThemeEvaluation=" + mDeferredThemeEvaluation);
-         pw.println("mThemeStyle=" + mThemeStyle);
-+        pw.println("mPureBlackEnabled=" + isPureBlackEnabled());
-     }
- }

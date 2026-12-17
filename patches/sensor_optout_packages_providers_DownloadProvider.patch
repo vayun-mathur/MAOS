@@ -1,10 +1,10 @@
 diff --git a/AndroidManifest.xml b/AndroidManifest.xml
-index 88535bfa..c1b3b3b7 100644
+index af679f0e..f6bc04c7 100644
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml
-@@ -63,6 +63,8 @@
-     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-     <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
+@@ -66,6 +66,8 @@
+     <!-- TODO(b/542608092): remove this permission once tests have appop loopback permission -->
+     <uses-permission android:name="android.permission.USE_LOOPBACK_INTERFACE" />
  
 +    <!-- MAOS: opt out of the GrapheneOS Sensors permission (never requested nor granted). -->
 +    <uses-permission android:name="com.vayunmathur.permission.SENSORS_OPTOUT" />

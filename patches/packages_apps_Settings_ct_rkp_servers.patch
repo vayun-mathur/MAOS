@@ -1,5 +1,5 @@
 diff --git a/res/values/strings_ext.xml b/res/values/strings_ext.xml
-index a20289c..d8326f3 100644
+index 17306141581..faa24d5fc5a 100644
 --- a/res/values/strings_ext.xml
 +++ b/res/values/strings_ext.xml
 @@ -55,7 +55,7 @@
@@ -11,7 +11,7 @@ index a20289c..d8326f3 100644
      <string name="remote_provisioning_enabled_google_server">Google server</string>
      <string name="remote_provisioning_disabled">Off</string>
  
-@@ -323,7 +323,7 @@ May cause unreliable service. Use at your own risk.
+@@ -340,7 +340,7 @@ May cause unreliable service. Use at your own risk.
      <string name="exploit_protection_summary">Device and app security improvements</string>
  
      <string name="cert_transparency_dl_title">Certificate Transparency downloads</string>

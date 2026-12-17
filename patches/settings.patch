@@ -1,8 +1,8 @@
 diff --git a/AndroidManifest.xml b/AndroidManifest.xml
-index d4e5e0e8670..e65049446df 100644
+index 764980d8f36..ebae7684c58 100644
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml
-@@ -150,10 +150,13 @@
+@@ -160,11 +160,14 @@
      <uses-permission android:name="android.permission.SATELLITE_COMMUNICATION" />
      <uses-permission android:name="android.permission.READ_SYSTEM_GRAMMATICAL_GENDER" />
      <uses-permission android:name="android.permission.MANAGE_COMPANION_DEVICES" />
@@ -10,6 +10,7 @@ index d4e5e0e8670..e65049446df 100644
 +    <uses-permission android:name="com.vayunmathur.logviewer.SHOW_LOGCAT" />
      <uses-permission android:name="android.permission.CONTROL_SIM_AUTO_PIN_MANAGEMENT" />
      <uses-permission android:name="android.permission.MANAGE_COMPUTER_CONTROL_CONSENT" />
+     <uses-permission android:name="android.permission.READ_CELL_BROADCASTS" />
  
 +    <!-- MAOS: opt out of the GrapheneOS Sensors permission (never requested nor granted). -->
 +    <uses-permission android:name="com.vayunmathur.permission.SENSORS_OPTOUT" />
@@ -17,20 +18,84 @@ index d4e5e0e8670..e65049446df 100644
      <application
              android:name=".SettingsApplication"
              android:label="@string/settings_label"
+diff --git a/res/drawable/ic_homepage_screen_time.xml b/res/drawable/ic_homepage_screen_time.xml
+new file mode 100644
+index 00000000000..6c2eb9eee03
+--- /dev/null
++++ b/res/drawable/ic_homepage_screen_time.xml
+@@ -0,0 +1,33 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  Copyright (C) 2026 The Android Open Source Project
++
++  Licensed under the Apache License, Version 2.0 (the "License");
++  you may not use this file except in compliance with the License.
++  You may obtain a copy of the License at
++
++       http://www.apache.org/licenses/LICENSE-2.0
++
++  Unless required by applicable law or agreed to in writing, software
++  distributed under the License is distributed on an "AS IS" BASIS,
++  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++  See the License for the specific language governing permissions and
++  limitations under the License.
++  -->
++
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++
++    <item>
++        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
++            android:width="@dimen/dashboard_tile_image_size"
++            android:height="@dimen/dashboard_tile_image_size"
++            android:color="@color/homepage_supervision_background" />
++    </item>
++
++    <item
++        android:width="@dimen/dashboard_tile_foreground_image_size"
++        android:height="@dimen/dashboard_tile_foreground_image_size"
++        android:start="@dimen/dashboard_tile_foreground_image_inset"
++        android:top="@dimen/dashboard_tile_foreground_image_inset"
++        android:drawable="@drawable/ic_settings_screen_time_expressive" />
++</layer-list>
+diff --git a/res/drawable/ic_settings_screen_time_expressive.xml b/res/drawable/ic_settings_screen_time_expressive.xml
+new file mode 100644
+index 00000000000..8103a8b868e
+--- /dev/null
++++ b/res/drawable/ic_settings_screen_time_expressive.xml
+@@ -0,0 +1,19 @@
++<!--
++  Copyright (C) 2026 The Android Open Source Project
++
++  Licensed under the Apache License, Version 2.0 (the "License");
++  you may not use this file except in compliance with the License.
++  You may obtain a copy of the License at
++
++       http://www.apache.org/licenses/LICENSE-2.0
++
++  Unless required by applicable law or agreed to in writing, software
++  distributed under the License is distributed on an "AS IS" BASIS,
++  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++  See the License for the specific language governing permissions and
++  limitations under the License.
++  -->
++<com.android.settings.widget.TintDrawable
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    android:drawable="@drawable/ic_timelapse_shape"
++    android:tint="@color/homepage_supervision_foreground" />
 diff --git a/res/values-en-rAU/strings.xml b/res/values-en-rAU/strings.xml
-index c181c5bc2b2..225af58eee0 100644
+index 543151b91ea..efc301bdd02 100644
 --- a/res/values-en-rAU/strings.xml
 +++ b/res/values-en-rAU/strings.xml
-@@ -973,7 +973,7 @@
-     <string name="external_display_topology_a11y_display_moved_down" msgid="6028544722984648702">"Display: %1$s moved down"</string>
-     <string name="external_display_topology_a11y_display_moved_left" msgid="5308110789317472437">"Display: %1$s moved left"</string>
+@@ -1039,7 +1039,7 @@
      <string name="external_display_topology_a11y_display_moved_right" msgid="3802527156765844475">"Display: %1$s moved right"</string>
+     <string name="down_arrow_expand" msgid="405887839835187596">"Expand settings"</string>
+     <string name="up_arrow_collapse" msgid="8578456707115424738">"Collapse settings"</string>
 -    <string name="wifi_display_settings_title" msgid="2622548133505158832">"Google Cast"</string>
 +    <string name="wifi_display_settings_title" msgid="2622548133505158832">"Cast"</string>
      <string name="keywords_wifi_display_settings" msgid="5753883229564422679">"mirror"</string>
      <string name="wifi_display_enable_menu_item" msgid="7391841780777318134">"Enable wireless display"</string>
      <string name="wifi_display_no_devices_found" msgid="7904877793677102805">"No nearby devices were found."</string>
-@@ -3775,7 +3775,7 @@
+@@ -3981,7 +3981,7 @@
      <string name="keywords_text_cursor_blink_rate" msgid="7682963763334011148">"caret, text caret, text cursor, cursor, blinking, blink interval, blink rate, animation, reduce animation, remove animation"</string>
      <string name="sound_dashboard_summary" msgid="8254699132423665654">"Volume and vibration"</string>
      <string name="media_volume_option_title" msgid="5966569685119475630">"Media volume"</string>
@@ -40,19 +105,19 @@ index c181c5bc2b2..225af58eee0 100644
      <string name="alarm_volume_option_title" msgid="6398641749273697140">"Alarm volume"</string>
      <string name="assistant_volume_option_title" msgid="7206008753384831048">"Assistant volume"</string>
 diff --git a/res/values-en-rCA/strings.xml b/res/values-en-rCA/strings.xml
-index 22b6f74c23f..0fa0efba534 100644
+index 7503bf3d73a..fa0c9adeca5 100644
 --- a/res/values-en-rCA/strings.xml
 +++ b/res/values-en-rCA/strings.xml
-@@ -973,7 +973,7 @@
-     <string name="external_display_topology_a11y_display_moved_down" msgid="6028544722984648702">"Display: %1$s moved down"</string>
-     <string name="external_display_topology_a11y_display_moved_left" msgid="5308110789317472437">"Display: %1$s moved left"</string>
+@@ -1039,7 +1039,7 @@
      <string name="external_display_topology_a11y_display_moved_right" msgid="3802527156765844475">"Display: %1$s moved right"</string>
+     <string name="down_arrow_expand" msgid="405887839835187596">"Expand settings"</string>
+     <string name="up_arrow_collapse" msgid="8578456707115424738">"Collapse settings"</string>
 -    <string name="wifi_display_settings_title" msgid="2622548133505158832">"Google Cast"</string>
 +    <string name="wifi_display_settings_title" msgid="2622548133505158832">"Cast"</string>
      <string name="keywords_wifi_display_settings" msgid="5753883229564422679">"mirror"</string>
      <string name="wifi_display_enable_menu_item" msgid="7391841780777318134">"Enable wireless display"</string>
      <string name="wifi_display_no_devices_found" msgid="7904877793677102805">"No nearby devices were found."</string>
-@@ -3775,7 +3775,7 @@
+@@ -3981,7 +3981,7 @@
      <string name="keywords_text_cursor_blink_rate" msgid="7682963763334011148">"caret, text caret, text cursor, cursor, blinking, blink interval, blink rate, animation, reduce animation, remove animation"</string>
      <string name="sound_dashboard_summary" msgid="8254699132423665654">"Volume and vibration"</string>
      <string name="media_volume_option_title" msgid="5966569685119475630">"Media volume"</string>
@@ -62,19 +127,19 @@ index 22b6f74c23f..0fa0efba534 100644
      <string name="alarm_volume_option_title" msgid="6398641749273697140">"Alarm volume"</string>
      <string name="assistant_volume_option_title" msgid="7206008753384831048">"Assistant volume"</string>
 diff --git a/res/values-en-rGB/strings.xml b/res/values-en-rGB/strings.xml
-index ffe06a45ad7..3612e93b96b 100644
+index fd525da2e7c..780b94bb2bf 100644
 --- a/res/values-en-rGB/strings.xml
 +++ b/res/values-en-rGB/strings.xml
-@@ -973,7 +973,7 @@
-     <string name="external_display_topology_a11y_display_moved_down" msgid="6028544722984648702">"Display: %1$s moved down"</string>
-     <string name="external_display_topology_a11y_display_moved_left" msgid="5308110789317472437">"Display: %1$s moved left"</string>
+@@ -1039,7 +1039,7 @@
      <string name="external_display_topology_a11y_display_moved_right" msgid="3802527156765844475">"Display: %1$s moved right"</string>
+     <string name="down_arrow_expand" msgid="405887839835187596">"Expand settings"</string>
+     <string name="up_arrow_collapse" msgid="8578456707115424738">"Collapse settings"</string>
 -    <string name="wifi_display_settings_title" msgid="2622548133505158832">"Google Cast"</string>
 +    <string name="wifi_display_settings_title" msgid="2622548133505158832">"Cast"</string>
      <string name="keywords_wifi_display_settings" msgid="5753883229564422679">"mirror"</string>
      <string name="wifi_display_enable_menu_item" msgid="7391841780777318134">"Enable wireless display"</string>
      <string name="wifi_display_no_devices_found" msgid="7904877793677102805">"No nearby devices were found."</string>
-@@ -3775,7 +3775,7 @@
+@@ -3981,7 +3981,7 @@
      <string name="keywords_text_cursor_blink_rate" msgid="7682963763334011148">"caret, text caret, text cursor, cursor, blinking, blink interval, blink rate, animation, reduce animation, remove animation"</string>
      <string name="sound_dashboard_summary" msgid="8254699132423665654">"Volume and vibration"</string>
      <string name="media_volume_option_title" msgid="5966569685119475630">"Media volume"</string>
@@ -84,19 +149,19 @@ index ffe06a45ad7..3612e93b96b 100644
      <string name="alarm_volume_option_title" msgid="6398641749273697140">"Alarm volume"</string>
      <string name="assistant_volume_option_title" msgid="7206008753384831048">"Assistant volume"</string>
 diff --git a/res/values-en-rIN/strings.xml b/res/values-en-rIN/strings.xml
-index 28a57a30e88..5ab0ed5d081 100644
+index d07070377b4..547de8aa4f5 100644
 --- a/res/values-en-rIN/strings.xml
 +++ b/res/values-en-rIN/strings.xml
-@@ -973,7 +973,7 @@
-     <string name="external_display_topology_a11y_display_moved_down" msgid="6028544722984648702">"Display: %1$s moved down"</string>
-     <string name="external_display_topology_a11y_display_moved_left" msgid="5308110789317472437">"Display: %1$s moved left"</string>
+@@ -1039,7 +1039,7 @@
      <string name="external_display_topology_a11y_display_moved_right" msgid="3802527156765844475">"Display: %1$s moved right"</string>
+     <string name="down_arrow_expand" msgid="405887839835187596">"Expand settings"</string>
+     <string name="up_arrow_collapse" msgid="8578456707115424738">"Collapse settings"</string>
 -    <string name="wifi_display_settings_title" msgid="2622548133505158832">"Google Cast"</string>
 +    <string name="wifi_display_settings_title" msgid="2622548133505158832">"Cast"</string>
      <string name="keywords_wifi_display_settings" msgid="5753883229564422679">"mirror"</string>
      <string name="wifi_display_enable_menu_item" msgid="7391841780777318134">"Enable wireless display"</string>
      <string name="wifi_display_no_devices_found" msgid="7904877793677102805">"No nearby devices were found."</string>
-@@ -3775,7 +3775,7 @@
+@@ -3981,7 +3981,7 @@
      <string name="keywords_text_cursor_blink_rate" msgid="7682963763334011148">"caret, text caret, text cursor, cursor, blinking, blink interval, blink rate, animation, reduce animation, remove animation"</string>
      <string name="sound_dashboard_summary" msgid="8254699132423665654">"Volume and vibration"</string>
      <string name="media_volume_option_title" msgid="5966569685119475630">"Media volume"</string>
@@ -106,11 +171,11 @@ index 28a57a30e88..5ab0ed5d081 100644
      <string name="alarm_volume_option_title" msgid="6398641749273697140">"Alarm volume"</string>
      <string name="assistant_volume_option_title" msgid="7206008753384831048">"Assistant volume"</string>
 diff --git a/res/values/strings.xml b/res/values/strings.xml
-index 55de29a749a..9041d8a83e3 100644
+index 4126009e522..0e2c12129f1 100644
 --- a/res/values/strings.xml
 +++ b/res/values/strings.xml
-@@ -2283,7 +2283,7 @@
-     <string name="external_display_topology_a11y_display_moved_right">Display: %1$s moved right</string>
+@@ -2372,7 +2372,7 @@
+     <string name="up_arrow_collapse">Collapse settings</string>
  
      <!-- Wifi Display settings. The title of the screen. [CHAR LIMIT=40] -->
 -    <string name="wifi_display_settings_title">Google Cast</string>
@@ -118,7 +183,7 @@ index 55de29a749a..9041d8a83e3 100644
      <!-- Wifi Display settings. The keywords of the setting. [CHAR LIMIT=NONE] -->
      <string name="keywords_wifi_display_settings">mirror</string>
      <!-- Wifi Display settings. The title of a menu item to enable wireless display [CHAR LIMIT=40] -->
-@@ -9040,7 +9040,7 @@
+@@ -9421,7 +9421,7 @@
      <string name="media_volume_option_title">Media volume</string>
  
      <!-- Sound: Title for the option managing remote media volume. [CHAR LIMIT=30] -->
@@ -141,10 +206,16 @@ index 59348a1fc82..42111bf22a0 100644
      <string name="aep_hmalloc">Hardened memory allocator</string>
      <string name="aep_hmalloc_footer">
 diff --git a/res/values/strings_ext.xml b/res/values/strings_ext.xml
-index 18de9b0a68d..2802c605ed4 100644
+index 1b7a8f821a3..17306141581 100644
 --- a/res/values/strings_ext.xml
 +++ b/res/values/strings_ext.xml
-@@ -52,26 +52,6 @@
+@@ -49,31 +49,11 @@
+     <string name="pref_gnss_supl_title">Secure User Plane Location (SUPL)</string>
+     <string name="pref_gnss_supl_footer">A-GNSS (assisted satellite geolocation) based on nearby cell towers.</string>
+ 
+-    <string name="supl_enabled_grapheneos_proxy">GrapheneOS proxy</string>
++    <string name="supl_enabled_grapheneos_proxy">MAOS servers</string>
+     <string name="supl_enabled_standard_server">Standard server</string>
      <string name="supl_disabled">Off</string>
      <string name="supl_disabled_summary">Will make acquiring location lock significantly slower, especially if PSDS is turned off too</string>
  
@@ -171,7 +242,25 @@ index 18de9b0a68d..2802c605ed4 100644
      <string name="remote_provisioning_title">Attestation key provisioning</string>
      <string name="remote_provisioning_enabled_grapheneos_proxy">GrapheneOS proxy</string>
      <string name="remote_provisioning_enabled_google_server">Google server</string>
-@@ -196,7 +176,7 @@ There are HTTP, HTTPS, DNS, DNS-over-TLS and DNS-over-HTTPS connectivity checks.
+@@ -99,7 +79,7 @@ This setting applies to all users on the device."
+ "If PSDS is turned on, static PSDS information files will be downloaded periodically to improve location resolution speed and accuracy.
+ No query or data is sent to the server. These files contain orbits and statuses of satellites, Earth environmental data and time adjustment information."
+ </string>
+-    <string name="psds_enabled_grapheneos_server">GrapheneOS server</string>
++    <string name="psds_enabled_grapheneos_server">MAOS servers</string>
+     <string name="psds_enabled_standard_server">Standard server</string>
+     <string name="psds_disabled">Off</string>
+     <string name="psds_disabled_summary">Will make acquiring location lock significantly slower, especially if SUPL is turned off too</string>
+@@ -108,7 +88,7 @@ No query or data is sent to the server. These files contain orbits and statuses
+ 
+     <string name="storage_scopes">Storage Scopes</string>
+ 
+-    <string name="conn_checks_grapheneos_server">GrapheneOS server</string>
++    <string name="conn_checks_grapheneos_server">MAOS servers</string>
+     <string name="conn_checks_google_server">Standard (Google) server</string>
+     <string name="conn_checks_disabled">Off</string>
+ 
+@@ -201,7 +181,7 @@ There are HTTP, HTTPS, DNS, DNS-over-TLS and DNS-over-HTTPS connectivity checks.
      <string name="duress_pwd_pref_title">Duress password</string>
      <string name="duress_pwd_description">"Duress password can be entered instead of the user password in any place that asks for it, such as the lock screen of any user and any user or work profile password prompt.
  
@@ -180,7 +269,7 @@ index 18de9b0a68d..2802c605ed4 100644
  
  Duress PIN works the same way duress password does."</string>
      <string name="duress_pwd_enter_pin">Enter duress PIN</string>
-@@ -226,7 +206,7 @@ Duress PIN works the same way duress password does."</string>
+@@ -245,7 +225,7 @@ After too many wrong attempts, your screen lock is required instead."</string>
      <string name="alt_touchscreen_mode_confirm_button">Confirm</string>
  
      <string name="app_play_integrity_api">Play Integrity API</string>
@@ -189,7 +278,7 @@ index 18de9b0a68d..2802c605ed4 100644
      <string name="app_play_integrity_contact_app_developer">Contact app developer</string>
      <string name="app_play_integrity_show_usage_notifications">Show usage notifications</string>
      <string name="app_play_integrity_block_usage_attempts">Block usage attempts</string>
-@@ -238,6 +218,13 @@ Duress PIN works the same way duress password does."</string>
+@@ -257,6 +237,13 @@ After too many wrong attempts, your screen lock is required instead."</string>
      <string name="app_play_integrity_see_all_apps">Show apps that used the Play Integrity API</string>
  
      <string name="network_location_title">Network location</string>
@@ -242,7 +331,7 @@ index 0ed7956c448..c62308062f3 100644
          android:key="airplane_mode_on"
          android:title="@string/airplane_mode"
 diff --git a/res/xml/top_level_settings.xml b/res/xml/top_level_settings.xml
-index 5235673651a..c7d295632fc 100644
+index b3490d77855..1f2f3400119 100644
 --- a/res/xml/top_level_settings.xml
 +++ b/res/xml/top_level_settings.xml
 @@ -231,6 +231,14 @@
@@ -261,7 +350,7 @@ index 5235673651a..c7d295632fc 100644
              android:key="top_level_supervision"
              android:title="@string/supervision_settings_title"
 diff --git a/res/xml/top_level_settings_expressive.xml b/res/xml/top_level_settings_expressive.xml
-index dc7afc722c7..0127cdfea53 100644
+index d19588bf9eb..ccd8a04a80b 100644
 --- a/res/xml/top_level_settings_expressive.xml
 +++ b/res/xml/top_level_settings_expressive.xml
 @@ -226,6 +226,14 @@
@@ -280,10 +369,10 @@ index dc7afc722c7..0127cdfea53 100644
              android:key="top_level_supervision"
              android:title="@string/supervision_settings_title"
 diff --git a/res/xml/top_level_settings_expressive_desktop.xml b/res/xml/top_level_settings_expressive_desktop.xml
-index 16335e2de93..b604deff246 100644
+index c3f5a174a94..b1e739ecd46 100644
 --- a/res/xml/top_level_settings_expressive_desktop.xml
 +++ b/res/xml/top_level_settings_expressive_desktop.xml
-@@ -221,6 +221,14 @@
+@@ -231,6 +231,14 @@
              settings:highlightableMenuKey="@string/menu_key_accounts_and_backup"
              settings:controller="com.android.settings.backup.TopLevelAccountsAndBackupEntryPreferenceController"/>
  
@@ -298,6 +387,30 @@ index 16335e2de93..b604deff246 100644
          <com.android.settings.widget.HomepagePreference
              android:key="top_level_supervision"
              android:title="@string/supervision_settings_title"
+diff --git a/src/com/android/settings/location/GnssPsdsPrefController.java b/src/com/android/settings/location/GnssPsdsPrefController.java
+index 73279f2d23a..f1d9e09384b 100644
+--- a/src/com/android/settings/location/GnssPsdsPrefController.java
++++ b/src/com/android/settings/location/GnssPsdsPrefController.java
+@@ -43,7 +43,6 @@ public class GnssPsdsPrefController extends IntSettingPrefController {
+     @Override
+     protected void getEntries(Entries entries) {
+         entries.add(R.string.psds_enabled_grapheneos_server, GnssSettings.PSDS_SERVER_GRAPHENEOS);
+-        entries.add(R.string.psds_enabled_standard_server, GnssSettings.PSDS_SERVER_STANDARD);
+         entries.add(R.string.psds_disabled, R.string.psds_disabled_summary, GnssSettings.PSDS_DISABLED);
+     }
+ }
+diff --git a/src/com/android/settings/location/GnssSuplPrefController.java b/src/com/android/settings/location/GnssSuplPrefController.java
+index 95be474c9de..6f2b3198dde 100644
+--- a/src/com/android/settings/location/GnssSuplPrefController.java
++++ b/src/com/android/settings/location/GnssSuplPrefController.java
+@@ -34,7 +34,6 @@ public class GnssSuplPrefController extends IntSettingPrefController {
+     @Override
+     protected void getEntries(Entries entries) {
+         entries.add(R.string.supl_enabled_grapheneos_proxy, GnssSettings.SUPL_SERVER_GRAPHENEOS_PROXY);
+-        entries.add(R.string.supl_enabled_standard_server, GnssSettings.SUPL_SERVER_STANDARD);
+         entries.add(R.string.supl_disabled, R.string.supl_disabled_summary, GnssSettings.SUPL_DISABLED);
+     }
+ }
 diff --git a/src/com/android/settings/location/LocationServicesGeocoderPreferenceController.kt b/src/com/android/settings/location/LocationServicesGeocoderPreferenceController.kt
 deleted file mode 100644
 index 2951671fd99..00000000000
@@ -581,7 +694,7 @@ index d697c3b97f1..00000000000
 -    }
 -}
 diff --git a/src/com/android/settings/network/telephony/ToggleSubscriptionDialogActivity.java b/src/com/android/settings/network/telephony/ToggleSubscriptionDialogActivity.java
-index 7c70d9165e7..a81b2b4edd8 100644
+index 869cb5e326f..d192b538c76 100644
 --- a/src/com/android/settings/network/telephony/ToggleSubscriptionDialogActivity.java
 +++ b/src/com/android/settings/network/telephony/ToggleSubscriptionDialogActivity.java
 @@ -18,8 +18,6 @@ package com.android.settings.network.telephony;
@@ -608,7 +721,7 @@ index 7c70d9165e7..a81b2b4edd8 100644
          if (savedInstanceState == null) {
              if (mEnable) {
                  showEnableSubDialog();
-@@ -608,47 +598,4 @@ public class ToggleSubscriptionDialogActivity extends SubscriptionActionDialogAc
+@@ -616,47 +606,4 @@ public class ToggleSubscriptionDialogActivity extends SubscriptionActionDialogAc
                  cardInfo -> cardInfo.isMultipleEnabledProfilesSupported());
      }
  
@@ -657,7 +770,7 @@ index 7c70d9165e7..a81b2b4edd8 100644
 -    }
  }
 diff --git a/src/com/android/settings/supervision/SupervisionDashboardActivity.kt b/src/com/android/settings/supervision/SupervisionDashboardActivity.kt
-index cbc52e60a8a..1b5bd0e884e 100644
+index 4545248a1ce..2f43c4acf99 100644
 --- a/src/com/android/settings/supervision/SupervisionDashboardActivity.kt
 +++ b/src/com/android/settings/supervision/SupervisionDashboardActivity.kt
 @@ -42,6 +42,19 @@ class SupervisionDashboardActivity :
@@ -678,13 +791,13 @@ index cbc52e60a8a..1b5bd0e884e 100644
 +            }
 +        }
  
-         if (!Flags.enableSupervisionSettingsUiUpdates() && shouldRedirectToSupervisionApp()) {
-             val redirectIntent = getSupervisionAppIntent()
+         // If the supervision package doesn't have the necessary components, the dashboard can't be
+         // directly loaded.
 diff --git a/src/com/android/settings/supervision/TopLevelSupervisionPreferenceController.kt b/src/com/android/settings/supervision/TopLevelSupervisionPreferenceController.kt
-index c689a201ec0..14b2bbdba72 100644
+index 4e958145326..52e9dda20b2 100644
 --- a/src/com/android/settings/supervision/TopLevelSupervisionPreferenceController.kt
 +++ b/src/com/android/settings/supervision/TopLevelSupervisionPreferenceController.kt
-@@ -44,8 +44,11 @@ class TopLevelSupervisionPreferenceController(context: Context, key: String) :
+@@ -43,8 +43,11 @@ class TopLevelSupervisionPreferenceController(context: Context, key: String) :
  
      override fun handlePreferenceTreeClick(preference: Preference): Boolean {
          if (preference.key == preferenceKey) {
@@ -698,7 +811,7 @@ index c689a201ec0..14b2bbdba72 100644
              mContext.startActivity(intent)
              return true
          }
-@@ -69,3 +72,34 @@ class TopLevelSupervisionPreferenceController(context: Context, key: String) :
+@@ -67,3 +70,34 @@ class TopLevelSupervisionPreferenceController(context: Context, key: String) :
          return AVAILABLE
      }
  }
@@ -733,122 +846,3 @@ index c689a201ec0..14b2bbdba72 100644
 +        Intent("com.vayunmathur.screentime.action.DASHBOARD")
 +            .setPackage("com.vayunmathur.screentime")
 +}
-diff --git a/res/drawable/ic_homepage_screen_time.xml b/res/drawable/ic_homepage_screen_time.xml
-new file mode 100644
-index 00000000000..6c2eb9eee03
---- /dev/null
-+++ b/res/drawable/ic_homepage_screen_time.xml
-@@ -0,0 +1,33 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!--
-+  Copyright (C) 2026 The Android Open Source Project
-+
-+  Licensed under the Apache License, Version 2.0 (the "License");
-+  you may not use this file except in compliance with the License.
-+  You may obtain a copy of the License at
-+
-+       http://www.apache.org/licenses/LICENSE-2.0
-+
-+  Unless required by applicable law or agreed to in writing, software
-+  distributed under the License is distributed on an "AS IS" BASIS,
-+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-+  See the License for the specific language governing permissions and
-+  limitations under the License.
-+  -->
-+
-+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-+
-+    <item>
-+        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
-+            android:width="@dimen/dashboard_tile_image_size"
-+            android:height="@dimen/dashboard_tile_image_size"
-+            android:color="@color/homepage_supervision_background" />
-+    </item>
-+
-+    <item
-+        android:width="@dimen/dashboard_tile_foreground_image_size"
-+        android:height="@dimen/dashboard_tile_foreground_image_size"
-+        android:start="@dimen/dashboard_tile_foreground_image_inset"
-+        android:top="@dimen/dashboard_tile_foreground_image_inset"
-+        android:drawable="@drawable/ic_settings_screen_time_expressive" />
-+</layer-list>
-diff --git a/res/drawable/ic_settings_screen_time_expressive.xml b/res/drawable/ic_settings_screen_time_expressive.xml
-new file mode 100644
-index 00000000000..8103a8b868e
---- /dev/null
-+++ b/res/drawable/ic_settings_screen_time_expressive.xml
-@@ -0,0 +1,19 @@
-+<!--
-+  Copyright (C) 2026 The Android Open Source Project
-+
-+  Licensed under the Apache License, Version 2.0 (the "License");
-+  you may not use this file except in compliance with the License.
-+  You may obtain a copy of the License at
-+
-+       http://www.apache.org/licenses/LICENSE-2.0
-+
-+  Unless required by applicable law or agreed to in writing, software
-+  distributed under the License is distributed on an "AS IS" BASIS,
-+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-+  See the License for the specific language governing permissions and
-+  limitations under the License.
-+  -->
-+<com.android.settings.widget.TintDrawable
-+    xmlns:android="http://schemas.android.com/apk/res/android"
-+    android:drawable="@drawable/ic_timelapse_shape"
-+    android:tint="@color/homepage_supervision_foreground" />
-diff --git a/src/com/android/settings/location/GnssSuplPrefController.java b/src/com/android/settings/location/GnssSuplPrefController.java
-index 95be474c9de03f45e0ed05ab5e054e913bd0b633..6f2b3198ddeb9d018d75e7742965d98cf74591cf 100644
---- a/src/com/android/settings/location/GnssSuplPrefController.java
-+++ b/src/com/android/settings/location/GnssSuplPrefController.java
-@@ -34,7 +34,6 @@
-     @Override
-     protected void getEntries(Entries entries) {
-         entries.add(R.string.supl_enabled_grapheneos_proxy, GnssSettings.SUPL_SERVER_GRAPHENEOS_PROXY);
--        entries.add(R.string.supl_enabled_standard_server, GnssSettings.SUPL_SERVER_STANDARD);
-         entries.add(R.string.supl_disabled, R.string.supl_disabled_summary, GnssSettings.SUPL_DISABLED);
-     }
- }
-diff --git a/src/com/android/settings/location/GnssPsdsPrefController.java b/src/com/android/settings/location/GnssPsdsPrefController.java
-index 73279f2d23a0b2c416fc42ba5c0a3cbbd923a137..f1d9e09384b175937492c2349d8533b644f14e18 100644
---- a/src/com/android/settings/location/GnssPsdsPrefController.java
-+++ b/src/com/android/settings/location/GnssPsdsPrefController.java
-@@ -43,7 +43,6 @@
-     @Override
-     protected void getEntries(Entries entries) {
-         entries.add(R.string.psds_enabled_grapheneos_server, GnssSettings.PSDS_SERVER_GRAPHENEOS);
--        entries.add(R.string.psds_enabled_standard_server, GnssSettings.PSDS_SERVER_STANDARD);
-         entries.add(R.string.psds_disabled, R.string.psds_disabled_summary, GnssSettings.PSDS_DISABLED);
-     }
- }
-diff --git a/res/values/strings_ext.xml b/res/values/strings_ext.xml
-index 0b19916d085541257007bec7ad0c8de84066a50f..a20289c2822d5d908d36e84db2710ec070e2b5ab 100644
---- a/res/values/strings_ext.xml
-+++ b/res/values/strings_ext.xml
-@@ -49,7 +49,7 @@
-     <string name="pref_gnss_supl_title">Secure User Plane Location (SUPL)</string>
-     <string name="pref_gnss_supl_footer">A-GNSS (assisted satellite geolocation) based on nearby cell towers.</string>
- 
--    <string name="supl_enabled_grapheneos_proxy">GrapheneOS proxy</string>
-+    <string name="supl_enabled_grapheneos_proxy">MAOS servers</string>
-     <string name="supl_enabled_standard_server">Standard server</string>
-     <string name="supl_disabled">Off</string>
-     <string name="supl_disabled_summary">Will make acquiring location lock significantly slower, especially if PSDS is turned off too</string>
-@@ -79,7 +79,7 @@
- "If PSDS is turned on, static PSDS information files will be downloaded periodically to improve location resolution speed and accuracy.
- No query or data is sent to the server. These files contain orbits and statuses of satellites, Earth environmental data and time adjustment information."
- </string>
--    <string name="psds_enabled_grapheneos_server">GrapheneOS server</string>
-+    <string name="psds_enabled_grapheneos_server">MAOS servers</string>
-     <string name="psds_enabled_standard_server">Standard server</string>
-     <string name="psds_disabled">Off</string>
-     <string name="psds_disabled_summary">Will make acquiring location lock significantly slower, especially if SUPL is turned off too</string>
-@@ -88,7 +88,7 @@
- 
-     <string name="storage_scopes">Storage Scopes</string>
- 
--    <string name="conn_checks_grapheneos_server">GrapheneOS server</string>
-+    <string name="conn_checks_grapheneos_server">MAOS servers</string>
-     <string name="conn_checks_google_server">Standard (Google) server</string>
-     <string name="conn_checks_disabled">Off</string>
- 

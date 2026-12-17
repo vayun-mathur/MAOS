@@ -1,5 +1,5 @@
 diff --git a/AndroidManifest.xml b/AndroidManifest.xml
-index 5819103b5..4df6275db 100644
+index 25f195ffd..67273939f 100644
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml
 @@ -85,6 +85,8 @@
@@ -10,4 +10,4 @@ index 5819103b5..4df6275db 100644
 +    <uses-permission android:name="com.vayunmathur.permission.SENSORS_OPTOUT" />
      <application
          android:name=".ManagedProvisioningApplication"
-         android:allowClearUserData="false"
+         android:allowBackup="false"
